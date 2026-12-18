@@ -1,0 +1,57 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Testing
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Code quality
+.ruff_cache/
+
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Generated datasets
+data/bronze/
+data/silver/
+data/gold/
+data/reference/
+data/evaluation/
+
+# Database storage
+postgres_data/
+*.sqlite
+*.db
+
+# AI models
+models_cache/
+*.gguf
+
+# Logs
+*.log
+logs/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db

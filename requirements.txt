@@ -1,0 +1,34 @@
+# Backend
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+python-multipart
+
+# Database
+sqlalchemy
+psycopg[binary]
+alembic
+pgvector
+
+# Data Engineering
+pandas
+numpy
+
+# Synthetic Data Generation
+Faker
+
+# Authentication and Security
+PyJWT
+pwdlib[argon2]
+
+# API Communication
+httpx
+
+# Automated Testing
+pytest
+pytest-cov
+
+# Code Quality
+ruff
