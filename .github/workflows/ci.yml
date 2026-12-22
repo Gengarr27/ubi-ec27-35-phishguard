@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   backend-ci:
-    name: Backend Quality and Testing
+    name: Backend and Data Pipeline Quality
     runs-on: ubuntu-latest
 
     timeout-minutes: 15
@@ -37,15 +37,25 @@ jobs:
         run: python -m pip check
 
       - name: Run Ruff linting
-        run: python -m ruff check backend tests
+        run: python -m ruff check backend pipelines tests
 
       - name: Check code formatting
-        run: python -m ruff format --check backend tests
+        run: python -m ruff format --check backend pipelines tests
 
-      - name: Run tests and verify coverage
+      - name: Verify synthetic email generation
+        run: python pipelines/generators/generate_emails.py --seed 42
+
+      - name: Run automated tests and coverage
         run: |
           python -m pytest tests -v \
             --cov=backend \
+            --cov=pipelines \
             --cov-report=term-missing \
             --cov-report=xml \
             --cov-fail-under=60
+
+      - name: Enforce backend coverage independently
+        run: |
+          python -m coverage report \
+            --include="backend/*" \
+            --fail-under=60
