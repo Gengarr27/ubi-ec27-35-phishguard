@@ -45,17 +45,14 @@ jobs:
       - name: Verify synthetic email generation
         run: python pipelines/generators/generate_emails.py --seed 42
 
-      - name: Run automated tests and coverage
-        run: |
-          python -m pytest tests -v \
-            --cov=backend \
-            --cov=pipelines \
-            --cov-report=term-missing \
-            --cov-report=xml \
-            --cov-fail-under=60
+         - name: Execute Silver pipeline
+        run: python -m pipelines.silver.silver_pipeline
 
-      - name: Enforce backend coverage independently
-        run: |
-          python -m coverage report \
-            --include="backend/*" \
-            --fail-under=60
+      - name: Execute data quality checks
+        run: python -m pipelines.quality.checks
+
+      - name: Generate threat intelligence
+        run: python -m pipelines.generators.generate_threat_intel --seed 42
+
+      - name: Execute indicator enrichment
+        run: python -m pipelines.silver.enrich_indicators

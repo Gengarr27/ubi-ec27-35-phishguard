@@ -34,6 +34,8 @@ data/silver/
 data/gold/
 data/reference/
 data/evaluation/
+data/quality/
+
 
 # Database storage
 postgres_data/
