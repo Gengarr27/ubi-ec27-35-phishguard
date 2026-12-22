@@ -7,7 +7,7 @@ Domain: Cybersecurity – Security Operations
 1. Overview
 PhishGuard is a phishing report triage and response assistant for Security Operations Centre (SOC) analysts. Analysts need to prioritise suspicious emails, identify related reports and decide which incidents require escalation. PhishGuard aims to reduce manual investigation time while keeping the SOC lead responsible for approving simulated containment actions.
 
-Current status — The FastAPI service and synthetic email generator run locally. The generator produces 3,000 reports and a separate evaluation file. The investigation dashboard, AI assistant and approval workflow are under development.
+Current status — The FastAPI service, synthetic generator and Silver pipeline run locally. The pipeline extracted 14,641 indicator records from 3,000 reports. The investigation dashboard, AI assistant and approval workflow are under development.
 Business objectives
 - Extract indicators consistently across reported emails.
 - Group related reports so analysts can investigate a campaign together.
@@ -23,11 +23,11 @@ Tier	Technology	Folder
 3. Generative AI	Ollama, pgvector, Sentence Transformers	ai/
 3. Response Agent	LangGraph	ai/
 Cross-cutting DevOps	Docker, Docker Compose, GitHub Actions	infra/, .github/workflows/
-The generator currently uses the Python standard library. Later stages will parse the raw reports and prepare campaign and verdict data for the API.
+The generator currently uses the Python standard library. The Silver pipeline uses Pandas to transform reports into email and indicator tables. The planned Gold layer will supply verdicts and campaigns to the API.
 3. Features
 Mandatory functional requirements
 - [x] FR-M01 – Generate 3,000 synthetic reported emails.
-- [ ] FR-M02 – Extract headers, URLs, domains and attachment hashes.
+- [x] FR-M02 – Extract headers, URLs, domains and attachment hashes.
 - [ ] FR-M03 – Implement synthetic threat intelligence and domain age data.
 - [ ] FR-M04 – Generate verdict features and campaign clusters.
 - [ ] FR-M05 – Implement the SOC triage dashboard.
@@ -36,7 +36,7 @@ Mandatory functional requirements
 Completed infrastructure
 - [x] Python environment and environment-based configuration.
 - [x] FastAPI service with a health check and Swagger documentation.
-- [x] Automated backend and generator tests.
+- [x] Automated backend, generator, parser and Silver integration tests.
 - [x] Initial GitHub Actions workflow for backend linting, formatting and coverage.
 4. Datasets
 Dataset	Source	Licence	Download date	Volume
@@ -60,8 +60,13 @@ data/evaluation/ground_truth.json	Expected labels and campaign IDs, keyed by mes
 Keep the evaluation file separate from classification and clustering inputs. Use it only to compare predictions with expected results.
 Data pipeline
 - Bronze stores the original synthetic email JSON.
-- Silver will contain parsed headers and extracted indicators.
+- Silver contains parsed headers and extracted indicators.
 - Gold will contain email_verdict_features and campaign_clusters for the API.
+Silver outputs for seed 42
+File	Rows	Contents
+data/silver/parsed_emails.json	3,000	One record per message ID, including 2,371 messages with URLs and 899 with attachments
+data/silver/indicators.json	14,641	11,371 domain records, 2,371 URLs and 899 SHA-256 records
+The parser retains each indicator's source. A domain found in both the sender and reply-to fields contributes two records. The seed-42 run removed zero duplicate emails and found zero mismatched sender and reply-to domains.
 5. Prerequisites
 The current backend and generator require Git, Python 3.11 and pip. The commands below use Windows PowerShell. Access to the private repository is required to clone it.
 
@@ -92,6 +97,7 @@ python -m pip install -r requirements.txt
 python -m pip check
 Complete the configuration in Section 6, then generate the data and start the backend.
 python pipelines/generators/generate_emails.py --seed 42
+python -m pipelines.silver.silver_pipeline
 python -m uvicorn backend.app.main:app --reload
 Service	URL
 Backend	http://127.0.0.1:8000
@@ -110,14 +116,22 @@ Latest local results
 Metric	Result
 Backend tests passed	7/7
 Generator tests passed	12/12
-Total tests passed	19/19
+AC-01 extraction fixtures	30/30
+Silver integration tests	12/12
+Total tests passed	61/61
+Warnings	1
+Test duration	10.21 seconds
 Failed tests	0
 Backend line coverage	100%
 Generator line coverage	83%
-Combined line coverage	90.53%
+Email parser line coverage	87%
+Silver pipeline line coverage	99%
+Combined line coverage	91.87%
 Required minimum backend coverage	60%
-Ruff lint errors	0
-Generator tests cover counts, unique IDs, field presence, reserved email and URL domains, hash format, campaign sizes, seeded reproducibility, label separation and timestamps. The local run produced one Starlette test client deprecation warning concerning HTTPX.
+Generator tests cover counts, unique IDs, field presence, reserved email and URL domains, hash format, campaign sizes, seeded reproducibility, label separation and timestamps. The Silver tests cover missing inputs, duplicate message IDs, indicator integrity and output creation. The rerun test compares both DataFrames and both saved files byte for byte in temporary directories.
+
+Run the extraction fixtures and integration tests separately for the runbook.
+python -m pytest tests/pipelines/test_email_parser.py tests/pipelines/test_silver_pipeline.py -v
 Continuous integration
 The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes and pull requests and supports manual runs. The initial backend workflow passed. The expanded workflow adds pipeline linting, generator execution, combined coverage and a separate backend coverage check. Its GitHub run is pending verification.
 9. Deployment
@@ -134,11 +148,11 @@ Unsupported questions declined	100%	Pending
 Application screenshots will be maintained in docs/screenshots/.
 12. Acknowledgements and AI Assistance
 Tool	Assistance
-ChatGPT	Architecture guidance, FastAPI scaffolding, synthetic generator implementation, automated tests, debugging, CI configuration and README drafting
-The backend and generator have been tested locally with Pytest and checked with Ruff. The current dataset is generated locally without external downloads.
+ChatGPT	Architecture guidance, FastAPI scaffolding, synthetic generator, email parser and Silver pipeline implementation, automated tests, debugging, CI configuration and README drafting
+The backend, generator, parser and Silver pipeline have been tested locally with Pytest. The current dataset is generated locally without external downloads.
 13. Known Limitations
 - The generator uses predictable subject and domain patterns. These may make classification and clustering easier than they would be on more varied data.
-- The generator tests exercise the in-memory records. Automated verification of the saved JSON files and a repository-wide indicator scan are pending.
+- The generator tests exercise the in-memory records. Automated verification of saved Bronze and evaluation files and a repository-wide indicator scan are pending.
 - Database integration, the Angular dashboard, RAG and the response workflow are pending.
 - The integrated Docker Compose deployment and frontend CI checks are pending.
 - All containment actions will remain simulated and require SOC lead approval. The application is intended for synthetic-data demonstrations.
