@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   backend-ci:
-    name: Backend and Data Pipeline Quality
+    name: Backend and Data Engineering Quality
     runs-on: ubuntu-latest
 
     timeout-minutes: 15
@@ -42,20 +42,51 @@ jobs:
       - name: Check code formatting
         run: python -m ruff format --check backend pipelines tests
 
-      - name: Verify synthetic email generation
-        run: python pipelines/generators/generate_emails.py --seed 42
+      - name: Execute Bronze Silver Gold pipeline
+        run: python -m pipelines.run_pipeline --seed 42 --through gold
 
-      - name: Execute Silver pipeline
-        run: python -m pipelines.silver.silver_pipeline
+      - name: Verify Gold datasets and acceptance criteria
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
 
-      - name: Execute data quality checks
-        run: python -m pipelines.quality.checks
+          data = Path("data")
 
-      - name: Generate threat intelligence
-        run: python -m pipelines.generators.generate_threat_intel --seed 42
+          def load(path):
+              return json.loads(
+                  (data / path).read_text(encoding="utf-8")
+              )
 
-      - name: Execute indicator enrichment
-        run: python -m pipelines.silver.enrich_indicators
+          verdicts = load("gold/email_verdict_features.json")
+          clusters = load("gold/campaign_clusters.json")
+          campaigns = load("evaluation/campaign_metrics.json")
+          quality = load("quality/results.json")
+          pipeline = load("quality/pipeline_run.json")
+
+          assert len(verdicts) == 3000
+          assert len({r["message_id"] for r in verdicts}) == 3000
+          assert len(clusters) > 0
+
+          assert campaigns["meets_80_pct"] is True
+          assert campaigns["recovery_pct"] >= 80
+
+          assert quality["status"] == "PASS"
+          assert len(quality["checks"]) >= 8
+
+          assert pipeline["status"] == "PASS"
+          assert pipeline["completed_stages"] == 9
+
+          print("All pipeline acceptance checks passed.")
+          PY
+
+      - name: Verify Gold pipeline idempotency
+        run: |
+          sha256sum data/gold/*.json > /tmp/gold_before.txt
+          python -m pipelines.run_pipeline --seed 42 --through gold
+          sha256sum data/gold/*.json > /tmp/gold_after.txt
+          diff /tmp/gold_before.txt /tmp/gold_after.txt
+          echo "Gold pipeline idempotency verified."
 
       - name: Run automated tests and coverage
         run: |
