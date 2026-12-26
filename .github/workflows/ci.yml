@@ -1,19 +1,23 @@
 name: PhishGuard CI
 
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
 
 jobs:
-  backend-ci:
-    name: Backend and Data Engineering Quality
+  backend:
+    name: Backend Quality and Testing
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
-    timeout-minutes: 15
+    env:
+      POSTGRES_USER: phishguard
+      POSTGRES_DB: phishguard_ci
+      POSTGRES_HOST: "127.0.0.1"
+      POSTGRES_PORT: "5434"
+      RUN_DB_TESTS: "1"
+      COMPOSE_PROJECT_NAME: phishguard-ci
 
     steps:
       - name: Checkout repository
@@ -25,22 +29,19 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-          cache: "pip"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
-      - name: Upgrade pip
-        run: python -m pip install --upgrade pip
+      - name: Install and verify dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip check
 
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-
-      - name: Verify dependencies
-        run: python -m pip check
-
-      - name: Run Ruff linting
-        run: python -m ruff check backend pipelines tests
-
-      - name: Check code formatting
-        run: python -m ruff format --check backend pipelines tests
+      - name: Check lint and formatting
+        run: |
+          python -m ruff check backend pipelines tests
+          python -m ruff format --check backend pipelines tests
 
       - name: Execute Bronze Silver Gold pipeline
         run: python -m pipelines.run_pipeline --seed 42 --through gold
@@ -51,12 +52,8 @@ jobs:
           import json
           from pathlib import Path
 
-          data = Path("data")
-
           def load(path):
-              return json.loads(
-                  (data / path).read_text(encoding="utf-8")
-              )
+              return json.loads((Path("data") / path).read_text(encoding="utf-8"))
 
           verdicts = load("gold/email_verdict_features.json")
           clusters = load("gold/campaign_clusters.json")
@@ -80,13 +77,55 @@ jobs:
           print("All pipeline acceptance checks passed.")
           PY
 
-      - name: Verify Gold pipeline idempotency
+      - name: Verify Gold output reproducibility
         run: |
           sha256sum data/gold/*.json > /tmp/gold_before.txt
           python -m pipelines.run_pipeline --seed 42 --through gold
           sha256sum data/gold/*.json > /tmp/gold_after.txt
-          diff /tmp/gold_before.txt /tmp/gold_after.txt
+          diff -u /tmp/gold_before.txt /tmp/gold_after.txt
           echo "Gold pipeline idempotency verified."
+
+      - name: Generate temporary database password
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Start PostgreSQL with pgvector
+        run: |
+          docker compose config --quiet
+          docker compose up -d --wait --wait-timeout 120 db
+          docker compose ps
+
+      - name: Apply and verify migrations
+        run: |
+          python -m alembic upgrade head
+          python -m alembic current
+          python -m alembic check
+
+      - name: Check both database loads against seed 42
+        run: |
+          python - <<'PY'
+          from pipelines.loaders.load_pipeline import run
+
+          expected = {
+              "reported_emails": 3000,
+              "indicators": 14641,
+              "intel": 216,
+              "domain_ages": 55,
+              "verdicts": 3000,
+              "campaigns": 24,
+              "campaign_reports": 1200,
+              "pipeline_runs": 1,
+              "data_quality_results": 8,
+          }
+
+          for attempt in (1, 2):
+              counts = run()
+              assert counts == expected, f"Load {attempt} failed: {counts}"
+
+          print("Both loads matched all nine expected table counts.")
+          PY
 
       - name: Run automated tests and coverage
         run: |
@@ -102,3 +141,7 @@ jobs:
           python -m coverage report \
             --include="backend/*" \
             --fail-under=60
+
+      - name: Stop CI database
+        if: always() && env.POSTGRES_PASSWORD != ''
+        run: docker compose down --volumes
