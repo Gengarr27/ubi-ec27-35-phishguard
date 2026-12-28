@@ -1,0 +1,80 @@
+<aside class="sidebar">
+  <div class="brand-row">
+    <a routerLink="/dashboard" class="logo">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 2L3 6V12C3 17 7 20 12 22
+          C17 20 21 17 21 12V6L12 2Z"
+        />
+
+        <path d="M8 12L11 15L16 9" />
+      </svg>
+
+      PhishGuard
+    </a>
+
+    <button
+      type="button"
+      class="menu-button"
+      aria-label="Toggle navigation"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      {{ menuOpen() ? 'Close' : 'Menu' }}
+    </button>
+  </div>
+
+  <div
+    class="navigation-container"
+    [class.open]="menuOpen()"
+  >
+    <div class="nav-label">
+      WORKSPACE
+    </div>
+
+    <nav>
+      @for (item of navigation; track item.path) {
+        <a
+          class="nav-item"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar">
+          {{ auth.currentUser()?.full_name?.charAt(0) }}
+        </div>
+
+        <div>
+          <strong>
+            {{ auth.currentUser()?.full_name }}
+          </strong>
+
+          <p>
+            {{ auth.isSocLead() ? 'SOC Lead' : 'Analyst' }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="logout"
+        (click)="logout()"
+      >
+        Sign out
+      </button>
+    </div>
+  </div>
+</aside>
