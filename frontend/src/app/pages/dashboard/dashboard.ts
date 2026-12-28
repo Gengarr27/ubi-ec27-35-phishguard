@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -5,21 +6,20 @@ import {
   OnInit,
   ViewChild,
   inject,
-  signal
+  signal,
 } from '@angular/core';
-
-import { DecimalPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-
-import Chart from 'chart.js/auto';
-
-import { AuthService } from '../../services/auth.service';
+import { Chart, registerables } from 'chart.js';
+import { Subscription } from 'rxjs';
 
 import {
   DashboardService,
-  DashboardSummary
+  DashboardSummary,
 } from '../../services/dashboard.service';
+import { Sidebar } from '../../shared/sidebar';
+
+Chart.register(...registerables);
 
 @Component({
   selector: 'app-dashboard',
@@ -27,215 +27,211 @@ import {
   imports: [
     DecimalPipe,
     MatButtonModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    Sidebar,
   ],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss'
+  styleUrl: './dashboard.scss',
 })
 export class Dashboard implements OnInit, OnDestroy {
-
-  readonly auth = inject(AuthService);
-
-  private readonly dashboardService =
-    inject(DashboardService);
+  private readonly dashboardService = inject(DashboardService);
 
   readonly summary = signal<DashboardSummary | null>(null);
-
   readonly loading = signal(true);
   readonly error = signal('');
 
   @ViewChild('verdictChart')
-  set verdictCanvas(
-    element: ElementRef<HTMLCanvasElement> | undefined
-  ) {
-    this.verdictChart?.destroy();
-
-    const data = this.summary();
-
-    if (element && data) {
-      this.createVerdictChart(
-        element.nativeElement,
-        data
-      );
-    }
-  }
+  verdictChartRef?: ElementRef<HTMLCanvasElement>;
 
   @ViewChild('severityChart')
-  set severityCanvas(
-    element: ElementRef<HTMLCanvasElement> | undefined
-  ) {
-    this.severityChart?.destroy();
-
-    const data = this.summary();
-
-    if (element && data) {
-      this.createSeverityChart(
-        element.nativeElement,
-        data
-      );
-    }
-  }
+  severityChartRef?: ElementRef<HTMLCanvasElement>;
 
   private verdictChart?: Chart;
   private severityChart?: Chart;
+  private request?: Subscription;
+  private animationFrame?: number;
 
   ngOnInit(): void {
     this.loadDashboard();
   }
 
   loadDashboard(): void {
+    this.request?.unsubscribe();
 
     this.loading.set(true);
     this.error.set('');
 
-    this.dashboardService.getSummary().subscribe({
-      next: data => {
+    this.request = this.dashboardService.getSummary().subscribe({
+      next: (data) => {
         this.summary.set(data);
         this.loading.set(false);
+
+        if (this.animationFrame !== undefined) {
+          cancelAnimationFrame(this.animationFrame);
+        }
+
+        this.animationFrame = requestAnimationFrame(() => {
+          this.renderCharts(data);
+        });
       },
 
       error: () => {
-        this.error.set(
-          'Unable to retrieve dashboard statistics.'
-        );
-
         this.loading.set(false);
-      }
+        this.error.set(
+          'Unable to load dashboard data. Please try again.',
+        );
+      },
     });
   }
 
-  private createVerdictChart(
-    canvas: HTMLCanvasElement,
-    data: DashboardSummary
-  ): void {
-
-    this.verdictChart = new Chart(canvas, {
-      type: 'doughnut',
-
-      data: {
-        labels: ['Phishing', 'Spam', 'Benign'],
-
-        datasets: [{
-          data: [
-            data.phishing_reports,
-            data.spam_reports,
-            data.benign_reports
-          ],
-
-          backgroundColor: [
-            '#fb7185',
-            '#fbbf24',
-            '#34d399'
-          ],
-
-          borderColor: '#111c2e',
-          borderWidth: 4
-        }]
-      },
-
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '72%',
-
-        plugins: {
-          legend: {
-            position: 'bottom',
-
-            labels: {
-              color: '#cbd5e1',
-              padding: 22,
-              usePointStyle: true
-            }
-          }
-        }
-      }
-    });
+  refresh(): void {
+    this.loadDashboard();
   }
 
-  private createSeverityChart(
-    canvas: HTMLCanvasElement,
-    data: DashboardSummary
-  ): void {
+  private renderCharts(data: DashboardSummary): void {
+    this.destroyCharts();
 
-    const severity = data.severity_distribution;
+    if (this.verdictChartRef) {
+      this.verdictChart = new Chart(
+        this.verdictChartRef.nativeElement,
+        {
+          type: 'doughnut',
 
-    this.severityChart = new Chart(canvas, {
-      type: 'bar',
+          data: {
+            labels: ['Phishing', 'Spam', 'Benign'],
 
-      data: {
-        labels: [
-          'Critical',
-          'High',
-          'Medium',
-          'Low'
-        ],
+            datasets: [
+              {
+                data: [
+                  data.phishing_reports,
+                  data.spam_reports,
+                  data.benign_reports,
+                ],
 
-        datasets: [{
-          label: 'Reports',
+                backgroundColor: [
+                  '#fb7185',
+                  '#fbbf24',
+                  '#34d399',
+                ],
 
-          data: [
-            severity['critical'] ?? 0,
-            severity['high'] ?? 0,
-            severity['medium'] ?? 0,
-            severity['low'] ?? 0
-          ],
-
-          backgroundColor: [
-            '#fb7185',
-            '#fb923c',
-            '#fbbf24',
-            '#60a5fa'
-          ],
-
-          borderRadius: 7,
-          maxBarThickness: 65
-        }]
-      },
-
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-
-        plugins: {
-          legend: {
-            display: false
-          }
-        },
-
-        scales: {
-          x: {
-            ticks: {
-              color: '#94a6bf'
-            },
-
-            grid: {
-              display: false
-            }
+                borderColor: '#111c2e',
+                borderWidth: 4,
+                hoverOffset: 8,
+              },
+            ],
           },
 
-          y: {
-            beginAtZero: true,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
 
-            ticks: {
-              color: '#94a6bf'
+            plugins: {
+              legend: {
+                position: 'bottom',
+
+                labels: {
+                  color: '#dbe6f5',
+                  padding: 20,
+                  usePointStyle: true,
+                  pointStyle: 'circle',
+
+                  font: {
+                    size: 13,
+                  },
+                },
+              },
+            },
+          },
+        },
+      );
+    }
+
+    if (this.severityChartRef) {
+      this.severityChart = new Chart(
+        this.severityChartRef.nativeElement,
+        {
+          type: 'bar',
+
+          data: {
+            labels: ['Critical', 'High', 'Medium', 'Low'],
+
+            datasets: [
+              {
+                label: 'Reports',
+
+                data: [
+                  data.severity_distribution['critical'] ?? 0,
+                  data.severity_distribution['high'] ?? 0,
+                  data.severity_distribution['medium'] ?? 0,
+                  data.severity_distribution['low'] ?? 0,
+                ],
+
+                backgroundColor: [
+                  '#fb7185',
+                  '#fb923c',
+                  '#fbbf24',
+                  '#60a5fa',
+                ],
+
+                borderRadius: 7,
+                maxBarThickness: 65,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+              legend: {
+                display: false,
+              },
             },
 
-            grid: {
-              color: '#23334b'
-            }
-          }
-        }
-      }
-    });
+            scales: {
+              x: {
+                grid: {
+                  display: false,
+                },
+
+                ticks: {
+                  color: '#94a6bf',
+                },
+              },
+
+              y: {
+                beginAtZero: true,
+
+                grid: {
+                  color: '#23334b',
+                },
+
+                ticks: {
+                  color: '#94a6bf',
+                  precision: 0,
+                },
+              },
+            },
+          },
+        },
+      );
+    }
   }
 
-  logout(): void {
-    this.auth.logout();
+  private destroyCharts(): void {
+    this.verdictChart?.destroy();
+    this.severityChart?.destroy();
   }
 
   ngOnDestroy(): void {
-    this.verdictChart?.destroy();
-    this.severityChart?.destroy();
+    this.request?.unsubscribe();
+
+    if (this.animationFrame !== undefined) {
+      cancelAnimationFrame(this.animationFrame);
+    }
+
+    this.destroyCharts();
   }
 }
