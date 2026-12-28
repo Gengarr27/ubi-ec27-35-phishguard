@@ -32,3 +32,5 @@ class AuthError(BaseModel):
     """Authentication error response."""
 
     detail: str
+    status_code: int
+    request_id: str
