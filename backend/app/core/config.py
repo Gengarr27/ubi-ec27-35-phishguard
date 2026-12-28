@@ -34,6 +34,14 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = Field(default=5434, ge=1, le=65535)
 
+    # JWT authentication settings
+    JWT_SECRET: SecretStr | None = None
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(
+        default=30,
+        ge=1,
+        le=1440,
+    )
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
@@ -42,7 +50,7 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> URL:
-        """Build the SQLAlchemy PostgreSQL connection URL."""
+        """Build the SQLAlchemy database connection URL."""
 
         if not self.POSTGRES_PASSWORD:
             raise ValueError("POSTGRES_PASSWORD is not configured.")
@@ -55,6 +63,20 @@ class Settings(BaseSettings):
             port=self.POSTGRES_PORT,
             database=self.POSTGRES_DB,
         )
+
+    @property
+    def jwt_secret_key(self) -> str:
+        """Return the validated JWT signing key."""
+
+        if self.JWT_SECRET is None:
+            raise ValueError("JWT_SECRET is not configured.")
+
+        secret = self.JWT_SECRET.get_secret_value()
+
+        if len(secret.encode("utf-8")) < 32:
+            raise ValueError("JWT_SECRET must contain at least 32 bytes.")
+
+        return secret
 
 
 @lru_cache
