@@ -1,0 +1,137 @@
+<main class="login-page">
+
+  <section class="brand-panel">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8"
+             aria-hidden="true">
+          <path d="M12 2L3 6V12C3 17 7 20 12 22
+                   C17 20 21 17 21 12V6L12 2Z"/>
+          <path d="M8 12L11 15L16 9"/>
+        </svg>
+      </div>
+
+      <span>PhishGuard</span>
+    </div>
+
+    <div class="brand-content">
+
+      <div class="eyebrow">
+        SECURITY OPERATIONS CENTRE
+      </div>
+
+      <h1>
+        Investigate threats.<br>
+        <span>Respond with confidence.</span>
+      </h1>
+
+      <p>
+        Bring reported emails, threat intelligence and campaign
+        investigations into one secure workspace.
+      </p>
+
+      <div class="feature-list">
+        <div>
+          <span class="feature-dot"></span>
+          Email triage and risk analysis
+        </div>
+
+        <div>
+          <span class="feature-dot"></span>
+          Threat indicator enrichment
+        </div>
+
+        <div>
+          <span class="feature-dot"></span>
+          Campaign investigation
+        </div>
+      </div>
+
+    </div>
+
+    <div class="brand-footer">
+      PhishGuard · Security Operations Platform
+    </div>
+
+  </section>
+
+  <section class="form-panel">
+
+    <div class="login-card">
+
+      <div class="mobile-brand">PhishGuard</div>
+
+      <h2>Welcome back</h2>
+
+      <p class="subtitle">
+        Sign in to your security workspace.
+      </p>
+
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()">
+
+        <label for="username">Username</label>
+
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Enter your username"
+          autocomplete="username"
+        />
+
+        <label for="password">Password</label>
+
+        <div class="password-field">
+
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+
+          <button
+            type="button"
+            class="show-password"
+            (click)="togglePassword()">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+
+        </div>
+
+        @if (error()) {
+          <div class="error-message" role="alert">
+            {{ error() }}
+          </div>
+        }
+
+        <button
+          mat-flat-button
+          class="login-button"
+          type="submit"
+          [disabled]="loading() || loginForm.invalid">
+
+          @if (loading()) {
+            <mat-spinner diameter="22"></mat-spinner>
+          } @else {
+            Sign in
+          }
+
+        </button>
+
+      </form>
+
+      <div class="security-note">
+        Authorised personnel only
+      </div>
+
+    </div>
+
+  </section>
+
+</main>

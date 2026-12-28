@@ -1,0 +1,243 @@
+<div class="workspace">
+
+  <aside class="sidebar">
+
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.8"
+           aria-hidden="true">
+
+        <path d="M12 2L3 6V12C3 17 7 20 12 22
+                 C17 20 21 17 21 12V6L12 2Z"/>
+
+        <path d="M8 12L11 15L16 9"/>
+      </svg>
+
+      PhishGuard
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <nav>
+      <div class="nav-item active">
+        Dashboard
+      </div>
+
+      <div class="nav-item upcoming">
+        Triage Queue
+      </div>
+
+      <div class="nav-item upcoming">
+        Campaigns
+      </div>
+
+      <div class="nav-item upcoming">
+        Data Quality
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+
+      <div class="user-profile">
+
+        <div class="avatar">
+          {{ auth.currentUser()?.full_name?.charAt(0) }}
+        </div>
+
+        <div>
+          <strong>
+            {{ auth.currentUser()?.full_name }}
+          </strong>
+
+          <p>
+            {{ auth.isSocLead() ? 'SOC Lead' : 'Analyst' }}
+          </p>
+        </div>
+
+      </div>
+
+      <button class="logout" (click)="logout()">
+        Sign out
+      </button>
+
+    </div>
+
+  </aside>
+
+  <main class="content">
+
+    <header>
+
+      <div>
+
+        <p class="eyebrow">SECURITY OPERATIONS</p>
+
+        <h1>Dashboard</h1>
+
+        <p class="subtitle">
+          Overview of reported emails and security threats
+        </p>
+
+      </div>
+
+      <button
+        mat-stroked-button
+        class="refresh"
+        [disabled]="loading()"
+        (click)="loadDashboard()">
+        Refresh
+      </button>
+
+    </header>
+
+    @if (loading()) {
+
+      <div class="state-container">
+        <mat-spinner diameter="42"></mat-spinner>
+        <p>Loading dashboard...</p>
+      </div>
+
+    } @else if (error()) {
+
+      <div class="state-container">
+        <p>{{ error() }}</p>
+
+        <button
+          mat-flat-button
+          (click)="loadDashboard()">
+          Retry
+        </button>
+      </div>
+
+    } @else if (summary(); as data) {
+
+      @if (data.total_reports === 0) {
+
+        <div class="state-container">
+          <h2>No reports available</h2>
+          <p>Reported emails will appear here.</p>
+        </div>
+
+      } @else {
+
+        <section class="metrics">
+
+          <article class="metric-card">
+            <p>Total Reports</p>
+
+            <h2>
+              {{ data.total_reports | number }}
+            </h2>
+
+            <span class="blue">All reported emails</span>
+          </article>
+
+          <article class="metric-card phishing">
+            <p>Phishing</p>
+
+            <h2 class="red">
+              {{ data.phishing_reports | number }}
+            </h2>
+
+            <span>Detected threats</span>
+          </article>
+
+          <article class="metric-card">
+            <p>Spam</p>
+
+            <h2 class="yellow">
+              {{ data.spam_reports | number }}
+            </h2>
+
+            <span>Unwanted messages</span>
+          </article>
+
+          <article class="metric-card">
+            <p>Benign</p>
+
+            <h2 class="green">
+              {{ data.benign_reports | number }}
+            </h2>
+
+            <span>Classified as benign</span>
+          </article>
+
+        </section>
+
+        <section class="charts">
+
+          <article class="panel">
+
+            <h3>Verdict distribution</h3>
+            <p>Email classification breakdown</p>
+
+            <div class="chart-container">
+              <canvas
+                #verdictChart
+                role="img"
+                aria-label="Email verdict distribution">
+              </canvas>
+            </div>
+
+          </article>
+
+          <article class="panel">
+
+            <h3>Severity analysis</h3>
+            <p>Reports grouped by risk severity</p>
+
+            <div class="chart-container">
+              <canvas
+                #severityChart
+                role="img"
+                aria-label="Email severity distribution">
+              </canvas>
+            </div>
+
+          </article>
+
+        </section>
+
+        <section class="panel intelligence">
+
+          <h3>Threat intelligence</h3>
+
+          <p>Enriched indicators and campaign activity</p>
+
+          <div class="intel-grid">
+
+            <div>
+              <span>Campaigns</span>
+              <strong>{{ data.total_campaigns | number }}</strong>
+            </div>
+
+            <div>
+              <span>Indicators</span>
+              <strong>{{ data.total_indicators | number }}</strong>
+            </div>
+
+            <div>
+              <span>Blocklisted indicators</span>
+              <strong>{{ data.blocklisted_indicators | number }}</strong>
+            </div>
+
+            <div>
+              <span>Affected reports</span>
+              <strong>{{ data.affected_reports | number }}</strong>
+            </div>
+
+            <div>
+              <span>Pending actions</span>
+              <strong>{{ data.pending_actions | number }}</strong>
+            </div>
+
+          </div>
+
+        </section>
+
+      }
+    }
+
+  </main>
+
+</div>
