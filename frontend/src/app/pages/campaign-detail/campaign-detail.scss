@@ -1,0 +1,30 @@
+@use '../../shared/soc-page';
+
+.metric .campaign-id,
+.metric .domain {
+  font-size: 19px;
+  color: var(--primary);
+}
+
+.evidence {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+
+  span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  p {
+    margin: 9px 0 0;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+}
+
+@media (max-width: 800px) {
+  .evidence {
+    grid-template-columns: 1fr;
+  }
+}
