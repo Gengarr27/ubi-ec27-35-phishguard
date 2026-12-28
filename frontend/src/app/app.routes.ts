@@ -6,75 +6,23 @@ export const routes: Routes = [
   {
     path: '',
     redirectTo: 'dashboard',
-    pathMatch: 'full',
+    pathMatch: 'full'
   },
-
   {
     path: 'login',
     loadComponent: () =>
-      import('./pages/login/login').then(
-        (module) => module.Login,
-      ),
+      import('./pages/login/login')
+        .then(m => m.Login)
   },
-
   {
     path: 'dashboard',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./pages/dashboard/dashboard').then(
-        (module) => module.Dashboard,
-      ),
+      import('./pages/dashboard/dashboard')
+        .then(m => m.Dashboard)
   },
-
-  {
-    path: 'queue',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/queue/queue').then(
-        (module) => module.Queue,
-      ),
-  },
-
-  {
-    path: 'reports/:id',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/investigation/investigation').then(
-        (module) => module.Investigation,
-      ),
-  },
-
-  {
-    path: 'campaigns',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/campaigns/campaigns').then(
-        (module) => module.Campaigns,
-      ),
-  },
-
-  {
-    path: 'campaigns/:campaignId',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import(
-        './pages/campaign-detail/campaign-detail'
-      ).then(
-        (module) => module.CampaignDetailComponent,
-      ),
-  },
-
-  {
-    path: 'monitoring',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/monitoring/monitoring').then(
-        (module) => module.Monitoring,
-      ),
-  },
-
   {
     path: '**',
-    redirectTo: 'dashboard',
-  },
+    redirectTo: 'dashboard'
+  }
 ];
