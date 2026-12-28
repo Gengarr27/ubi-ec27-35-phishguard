@@ -1,0 +1,314 @@
+<div class="workspace">
+  <app-sidebar></app-sidebar>
+
+  <main class="content">
+    <a routerLink="/queue" class="back-link">
+      ← Back to Triage Queue
+    </a>
+
+    <header class="page-header">
+      <span class="eyebrow">SECURITY OPERATIONS</span>
+
+      <h1>Email Investigation</h1>
+
+      <p>
+        Review email evidence and threat intelligence
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="state">
+        <mat-spinner diameter="42"></mat-spinner>
+
+        <p>Loading investigation...</p>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="state error">
+        <p>{{ error() }}</p>
+
+        <button
+          mat-stroked-button
+          (click)="retry()"
+        >
+          Retry
+        </button>
+      </div>
+    }
+
+    @if (report(); as email) {
+      @if (email.verdict; as verdict) {
+        <section class="metrics">
+          <article class="card">
+            <span>Risk score</span>
+
+            <strong>
+              {{ verdict.risk_score }}/100
+            </strong>
+          </article>
+
+          <article class="card">
+            <span>Verdict</span>
+
+            <strong [class]="verdict.verdict">
+              {{ verdict.verdict | titlecase }}
+            </strong>
+          </article>
+
+          <article class="card">
+            <span>Severity</span>
+
+            <strong [class]="verdict.severity">
+              {{ verdict.severity | titlecase }}
+            </strong>
+          </article>
+
+          <article class="card">
+            <span>Report status</span>
+
+            <strong>
+              {{ email.status | titlecase }}
+            </strong>
+          </article>
+        </section>
+      } @else {
+        <section class="panel">
+          <p>Verdict information is unavailable.</p>
+        </section>
+      }
+
+      <section class="panel">
+        <h2>Email details</h2>
+
+        <div class="details-grid">
+          <div>
+            <span>Report ID</span>
+            <p>#{{ email.id }}</p>
+          </div>
+
+          <div>
+            <span>Message ID</span>
+            <p>{{ email.message_id }}</p>
+          </div>
+
+          <div>
+            <span>Sender</span>
+            <p>{{ email.sender }}</p>
+          </div>
+
+          <div>
+            <span>Sender domain</span>
+            <p>{{ email.sender_domain }}</p>
+          </div>
+
+          <div>
+            <span>Reply-To</span>
+            <p>{{ email.reply_to ?? 'Unavailable' }}</p>
+          </div>
+
+          <div>
+            <span>Reply-To domain</span>
+            <p>{{ email.reply_to_domain ?? 'Unavailable' }}</p>
+          </div>
+
+          <div>
+            <span>Reported by</span>
+            <p>{{ email.reported_by }}</p>
+          </div>
+
+          <div>
+            <span>Reported at</span>
+            <p>{{ email.reported_at | date: 'medium' }}</p>
+          </div>
+
+          <div>
+            <span>Domain mismatch</span>
+
+            <p [class.danger]="email.domain_mismatch">
+              {{ email.domain_mismatch ? 'Yes' : 'No' }}
+            </p>
+          </div>
+
+          <div>
+            <span>Received hosts</span>
+
+            <p>
+              {{ email.received_hosts.join(', ') || 'Unavailable' }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Email content</h2>
+
+        <div class="email-preview">
+          <h3>{{ email.subject }}</h3>
+
+          <div class="email-body">{{ email.body }}</div>
+        </div>
+      </section>
+
+      @if (email.verdict; as verdict) {
+        <section class="panel">
+          <h2>Risk score explanation</h2>
+
+          @for (
+            reason of verdict.points | keyvalue;
+            track reason.key
+          ) {
+            <div class="evidence-row">
+              <span>{{ reason.key }}</span>
+
+              <strong class="danger">
+                +{{ reason.value }}
+              </strong>
+            </div>
+          } @empty {
+            <p class="muted">
+              No risk points were assigned.
+            </p>
+          }
+
+          <div class="evidence-row total">
+            <span>Final risk score</span>
+
+            <strong>
+              {{ verdict.risk_score }}/100
+            </strong>
+          </div>
+
+          <p class="muted">
+            The final risk score is capped at 100.
+          </p>
+        </section>
+      }
+
+      <section class="panel">
+        <h2>
+          Extracted URLs ({{ email.url_count }})
+        </h2>
+
+        @for (url of email.urls; track $index) {
+          <div class="technical-value">
+            {{ url }}
+          </div>
+        } @empty {
+          <p class="muted">
+            No URLs detected.
+          </p>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>
+          Attachment hashes ({{ email.attachment_count }})
+        </h2>
+
+        @for (hash of email.attachment_hashes; track $index) {
+          <div class="technical-value">
+            {{ hash }}
+          </div>
+        } @empty {
+          <p class="muted">
+            No attachment hashes detected.
+          </p>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>
+          Threat indicators ({{ email.indicators.length }})
+        </h2>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Indicator</th>
+                <th>Source</th>
+                <th>Blocklisted</th>
+                <th>Severity</th>
+                <th>Domain age</th>
+                <th>Reputation</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                indicator of email.indicators;
+                track indicator.id
+              ) {
+                <tr>
+                  <td>
+                    {{ indicator.indicator_type }}
+                  </td>
+
+                  <td class="indicator-value">
+                    {{ indicator.indicator_value }}
+                  </td>
+
+                  <td>
+                    {{ indicator.source }}
+                  </td>
+
+                  <td>
+                    <span
+                      [class.danger]="indicator.is_blocklisted"
+                      [class.safe]="!indicator.is_blocklisted"
+                    >
+                      {{ indicator.is_blocklisted ? 'Yes' : 'No' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    {{ indicator.severity ?? '—' }}
+                  </td>
+
+                  <td>
+                    @if (indicator.domain_age_days !== null) {
+                      {{ indicator.domain_age_days }} days
+                    } @else {
+                      —
+                    }
+                  </td>
+
+                  <td>
+                    {{ indicator.reputation_score ?? '—' }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    No indicators available.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Associated campaigns</h2>
+
+        @for (campaign of email.campaign_ids; track campaign) {
+          <div class="technical-value">
+            <a
+              [routerLink]="['/campaigns', campaign]"
+              style="color: var(--primary); text-decoration: none;"
+            >
+              {{ campaign }} — View campaign →
+            </a>
+          </div>
+        } @empty {
+          <p class="muted">
+            This report has no associated campaigns.
+          </p>
+        }
+      </section>
+    }
+  </main>
+</div>
