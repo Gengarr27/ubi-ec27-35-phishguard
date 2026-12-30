@@ -8,6 +8,7 @@ from backend.app.models.data_quality_result import DataQualityResult
 from backend.app.models.domain_age import DomainAge
 from backend.app.models.indicator import Indicator
 from backend.app.models.intel import Intel
+from backend.app.models.knowledge_chunk import KnowledgeChunk
 from backend.app.models.pipeline_run import PipelineRun
 from backend.app.models.reported_email import ReportedEmail
 from backend.app.models.user import User
@@ -22,6 +23,7 @@ __all__ = [
     "DomainAge",
     "Indicator",
     "Intel",
+    "KnowledgeChunk",
     "PipelineRun",
     "ReportedEmail",
     "User",

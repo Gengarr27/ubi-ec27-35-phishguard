@@ -45,6 +45,10 @@ export class Sidebar {
       label: 'Data Quality',
       path: '/monitoring',
     },
+    {
+      label: 'AI Assistant',
+      path: '/rag',
+    },
   ];
 
   toggleMenu(): void {

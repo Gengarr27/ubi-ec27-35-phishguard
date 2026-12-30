@@ -74,6 +74,15 @@ export const routes: Routes = [
   },
 
   {
+    path: 'rag',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/rag/rag').then(
+        (module) => module.Rag,
+      ),
+  },
+
+  {
     path: '**',
     redirectTo: 'dashboard',
   },
