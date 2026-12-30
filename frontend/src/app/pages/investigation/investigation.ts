@@ -24,6 +24,7 @@ import {
 } from '../../services/investigation.service';
 
 import { Sidebar } from '../../shared/sidebar';
+import { ResponseAgent } from '../response-agent/response-agent';
 
 @Component({
   selector: 'app-investigation',
@@ -37,6 +38,7 @@ import { Sidebar } from '../../shared/sidebar';
     MatButtonModule,
     MatProgressSpinnerModule,
     Sidebar,
+    ResponseAgent,
   ],
 
   templateUrl: './investigation.html',

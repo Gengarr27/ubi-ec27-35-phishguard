@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.api.agent import router as agent_router
 from backend.app.api.ai import router as ai_router
 from backend.app.api.auth import router as auth_router
 from backend.app.api.health import router as health_router
@@ -57,6 +58,7 @@ app.include_router(ingestion_router)
 app.include_router(soc_router)
 app.include_router(ai_router)
 app.include_router(rag_router)
+app.include_router(agent_router)
 
 
 @app.get("/", tags=["System"])

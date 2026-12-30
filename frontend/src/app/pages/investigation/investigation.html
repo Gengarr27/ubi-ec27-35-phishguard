@@ -310,5 +310,12 @@
         }
       </section>
     }
+  
+    @if (report(); as selectedReport) {
+      <app-response-agent
+        [reportId]="selectedReport.id"
+        [reportStatus]="selectedReport.status"
+      ></app-response-agent>
+    }
   </main>
 </div>
