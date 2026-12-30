@@ -7,6 +7,7 @@ from backend.app.api.ai import router as ai_router
 from backend.app.api.auth import router as auth_router
 from backend.app.api.health import router as health_router
 from backend.app.api.ingestion import router as ingestion_router
+from backend.app.api.rag import router as rag_router
 from backend.app.api.soc import router as soc_router
 from backend.app.core.config import get_settings
 from backend.app.core.exceptions import register_exception_handlers
@@ -55,6 +56,7 @@ app.include_router(auth_router)
 app.include_router(ingestion_router)
 app.include_router(soc_router)
 app.include_router(ai_router)
+app.include_router(rag_router)
 
 
 @app.get("/", tags=["System"])

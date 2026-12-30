@@ -40,8 +40,8 @@ jobs:
 
       - name: Check lint and formatting
         run: |
-          python -m ruff check backend pipelines tests
-          python -m ruff format --check backend pipelines tests
+          python -m ruff check backend pipelines ai tests
+          python -m ruff format --check backend pipelines ai tests
 
       - name: Execute Bronze Silver Gold pipeline
         run: python -m pipelines.run_pipeline --seed 42 --through gold
@@ -53,7 +53,9 @@ jobs:
           from pathlib import Path
 
           def load(path):
-              return json.loads((Path("data") / path).read_text(encoding="utf-8"))
+              return json.loads(
+                  (Path("data") / path).read_text(encoding="utf-8")
+              )
 
           verdicts = load("gold/email_verdict_features.json")
           clusters = load("gold/campaign_clusters.json")
@@ -85,11 +87,52 @@ jobs:
           diff -u /tmp/gold_before.txt /tmp/gold_after.txt
           echo "Gold pipeline idempotency verified."
 
+      - name: Validate RAG knowledge base
+        run: |
+          python -m ai.rag.document_loader
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from ai.rag.document_loader import load_knowledge
+
+          chunks = load_knowledge()
+
+          questions = json.loads(
+              Path("ai/evaluation/questions.json").read_text(
+                  encoding="utf-8-sig"
+              )
+          )
+
+          ids = {chunk.chunk_id for chunk in chunks}
+
+          assert len(chunks) == 24
+          assert len(ids) == len(chunks)
+          assert len(questions) >= 15
+          assert sum(not q["answerable"] for q in questions) >= 3
+
+          for question in questions:
+              assert set(question["expected_sources"]) <= ids
+
+          print("RAG knowledge and evaluation dataset validated.")
+          PY
+
       - name: Generate temporary database password
         run: |
           password="$(openssl rand -hex 24)"
           echo "::add-mask::$password"
           echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Pull database image with retries
+        run: |
+          for attempt in 1 2 3; do
+            if docker compose pull db; then
+              exit 0
+            fi
+            echo "Database image pull attempt $attempt failed."
+            sleep 10
+          done
+          exit 1
 
       - name: Start PostgreSQL with pgvector
         run: |
@@ -102,6 +145,27 @@ jobs:
           python -m alembic upgrade head
           python -m alembic current
           python -m alembic check
+
+      - name: Verify knowledge vector table
+        run: |
+          python - <<'PY'
+          from sqlalchemy import inspect, text
+          from backend.app.database.session import get_engine
+
+          engine = get_engine()
+
+          assert inspect(engine).has_table("knowledge_chunks")
+
+          with engine.connect() as connection:
+              version = connection.execute(
+                  text(
+                      "SELECT extversion FROM pg_extension "
+                      "WHERE extname = 'vector'"
+                  )
+              ).scalar_one()
+
+              print("pgvector version:", version)
+          PY
 
       - name: Check both database loads against seed 42
         run: |
@@ -132,6 +196,7 @@ jobs:
           python -m pytest tests -v \
             --cov=backend \
             --cov=pipelines \
+            --cov=ai \
             --cov-report=term-missing \
             --cov-report=xml \
             --cov-fail-under=60

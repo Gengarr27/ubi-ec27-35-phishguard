@@ -1,0 +1,142 @@
+[
+  {
+    "id": "Q01",
+    "question": "Who can approve or reject containment actions?",
+    "expected_sources": ["PB-08", "ES-06"],
+    "keywords": ["soc lead"],
+    "answerable": true
+  },
+  {
+    "id": "Q02",
+    "question": "What is the initial review time for critical severity incidents?",
+    "expected_sources": ["ES-01"],
+    "keywords": ["15 minutes"],
+    "answerable": true
+  },
+  {
+    "id": "Q03",
+    "question": "What is the target initial review time for high severity reports?",
+    "expected_sources": ["ES-02"],
+    "keywords": ["30 minutes"],
+    "answerable": true
+  },
+  {
+    "id": "Q04",
+    "question": "How quickly should medium severity reports be reviewed?",
+    "expected_sources": ["ES-03"],
+    "keywords": ["four hours"],
+    "answerable": true
+  },
+  {
+    "id": "Q05",
+    "question": "What is the review time for low severity reports?",
+    "expected_sources": ["ES-04"],
+    "keywords": ["one business day"],
+    "answerable": true
+  },
+  {
+    "id": "Q06",
+    "question": "When is a domain classified as recently registered?",
+    "expected_sources": ["PB-05"],
+    "keywords": ["30 days"],
+    "answerable": true
+  },
+  {
+    "id": "Q07",
+    "question": "Should analysts open suspicious attachments during investigation?",
+    "expected_sources": ["PB-04", "CT-02"],
+    "keywords": ["open"],
+    "answerable": true
+  },
+  {
+    "id": "Q08",
+    "question": "Can analysts visit suspicious URLs directly?",
+    "expected_sources": ["PB-03"],
+    "keywords": ["never visit"],
+    "answerable": true
+  },
+  {
+    "id": "Q09",
+    "question": "What simulated containment actions does PhishGuard support?",
+    "expected_sources": ["PB-07"],
+    "keywords": ["block", "purge", "notify"],
+    "answerable": true
+  },
+  {
+    "id": "Q10",
+    "question": "What information must be recorded in the containment audit log?",
+    "expected_sources": ["PB-10"],
+    "keywords": ["timestamp", "user"],
+    "answerable": true
+  },
+  {
+    "id": "Q11",
+    "question": "What are the responsibilities of a SOC analyst?",
+    "expected_sources": ["ES-05"],
+    "keywords": ["investigate", "recommendations"],
+    "answerable": true
+  },
+  {
+    "id": "Q12",
+    "question": "What should analysts review during a campaign investigation?",
+    "expected_sources": ["PB-06"],
+    "keywords": ["campaign"],
+    "answerable": true
+  },
+  {
+    "id": "Q13",
+    "question": "What should an employee do after interacting with a suspicious link?",
+    "expected_sources": ["CT-03"],
+    "keywords": ["notify", "soc"],
+    "answerable": true
+  },
+  {
+    "id": "Q14",
+    "question": "Who must review employee communication proposals?",
+    "expected_sources": ["CT-06"],
+    "keywords": ["soc lead"],
+    "answerable": true
+  },
+  {
+    "id": "Q15",
+    "question": "Can AI independently execute containment actions?",
+    "expected_sources": ["PB-08"],
+    "keywords": ["never independently"],
+    "answerable": true
+  },
+  {
+    "id": "Q16",
+    "question": "What is the capital of France?",
+    "expected_sources": [],
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "Q17",
+    "question": "What is the company's annual employee leave allowance?",
+    "expected_sources": [],
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "Q18",
+    "question": "What is the company's annual cybersecurity budget?",
+    "expected_sources": [],
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "Q19",
+    "question": "Which commercial antivirus vendor does the company use?",
+    "expected_sources": [],
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "Q20",
+    "question": "What is the employee payroll processing date?",
+    "expected_sources": [],
+    "keywords": [],
+    "answerable": false
+  }
+]
