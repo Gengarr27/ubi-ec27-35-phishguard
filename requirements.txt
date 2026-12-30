@@ -26,6 +26,9 @@ pwdlib[argon2]
 # API Communication
 httpx
 
+# Agentic AI
+langgraph>=1.0,<2.0
+
 # Automated Testing
 pytest
 pytest-cov

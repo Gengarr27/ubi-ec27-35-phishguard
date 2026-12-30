@@ -1,0 +1,235 @@
+<section class="agent-panel">
+  <div class="agent-header">
+    <div>
+      <span class="eyebrow">AGENTIC AI</span>
+
+      <h2>Response Agent</h2>
+
+      <p>
+        Investigate threat evidence and propose containment
+        actions using the SOC security playbook.
+      </p>
+    </div>
+
+    <button
+      mat-flat-button
+      type="button"
+      class="run-button"
+      [disabled]="loading() || isClosed"
+      (click)="runAgent()"
+    >
+      @if (loading()) {
+        Investigating...
+      } @else if (result()) {
+        Run Again
+      } @else {
+        Run Response Agent
+      }
+    </button>
+  </div>
+
+  <div class="simulation">
+    <strong>Simulation mode</strong>
+
+    <span>
+      Every proposed action requires SOC lead approval.
+      No real emails, domains or accounts are modified.
+    </span>
+  </div>
+
+  @if (isClosed) {
+    <div class="notice">
+      This report is already resolved or closed.
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading" role="status">
+      <mat-spinner diameter="38"></mat-spinner>
+
+      <h3>Investigating report #{{ reportId }}</h3>
+
+      <p>
+        Reviewing email evidence, threat intelligence,
+        campaign associations and security playbooks.
+      </p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (result(); as agent) {
+    <div class="metrics">
+      <div class="metric">
+        <span>Investigation status</span>
+
+        <strong class="success">
+          {{ agent.status.replaceAll('_', ' ') | titlecase }}
+        </strong>
+      </div>
+
+      <div class="metric">
+        <span>Tool calls</span>
+
+        <strong>{{ agent.tool_call_count }}</strong>
+      </div>
+
+      <div class="metric">
+        <span>Proposed actions</span>
+
+        <strong>{{ agent.actions.length }}</strong>
+      </div>
+
+      <div class="metric">
+        <span>Execution time</span>
+
+        <strong>
+          {{ agent.duration_seconds | number: '1.2-2' }}s
+        </strong>
+      </div>
+    </div>
+
+    <div class="metadata">
+      <span>Model — {{ agent.model }}</span>
+      <span>Run ID — {{ agent.run_id }}</span>
+    </div>
+
+    <h3>Agent execution trace</h3>
+
+    <p class="description">
+      Expand each tool call to inspect its inputs and outputs.
+    </p>
+
+    <div class="trace-list">
+      @for (step of agent.trace; track $index) {
+        <details class="trace">
+          <summary>
+            <span class="step-number">
+              {{ $index + 1 }}
+            </span>
+
+            <span class="tool-title">
+              {{ toolLabel(step.tool) }}
+            </span>
+
+            <span
+              class="badge"
+              [class.success]="step.status === 'ok'"
+              [class.danger]="step.status !== 'ok'"
+            >
+              {{ step.status === 'ok' ? 'Success' : 'Failed' }}
+            </span>
+          </summary>
+
+          <div class="trace-content">
+            <h4>Tool</h4>
+
+            <code>{{ step.tool }}</code>
+
+            <h4>Input</h4>
+
+            <pre>{{ step.input | json }}</pre>
+
+            <h4>Output</h4>
+
+            <pre>{{ step.output | json }}</pre>
+
+            @if (step.error) {
+              <p class="danger">{{ step.error }}</p>
+            }
+          </div>
+        </details>
+      }
+    </div>
+
+    <h3>Containment recommendations</h3>
+
+    @if (agent.actions.length === 0) {
+      <div class="no-action">
+        <strong>No containment action recommended</strong>
+
+        <p>
+          The available evidence did not meet the
+          containment policy requirements.
+        </p>
+      </div>
+    }
+
+    @for (action of agent.actions; track action.id) {
+      <article class="action-card">
+        <div class="action-header">
+          <div>
+            <span class="action-id">
+              ACTION #{{ action.id }}
+            </span>
+
+            <h4>{{ actionLabel(action.action_type) }}</h4>
+          </div>
+
+          <span class="pending">
+            {{ action.status | titlecase }}
+          </span>
+        </div>
+
+        <div class="field">
+          <span>Proposed target</span>
+
+          <code>{{ action.target }}</code>
+        </div>
+
+        <div class="field">
+          <span>Recommendation rationale</span>
+
+          <p>{{ action.rationale }}</p>
+        </div>
+
+        <div class="field">
+          <span>Proposed at</span>
+
+          <p>
+            {{ action.proposed_at | date: 'medium' }}
+          </p>
+        </div>
+
+        <div class="field">
+          <span>
+            Supporting evidence ({{ action.citations.length }})
+          </span>
+
+          @for (citation of action.citations; track $index) {
+            <details class="citation">
+              <summary>
+                <strong>{{ citation.chunk_id }}</strong>
+
+                {{ citation.section_title }}
+              </summary>
+
+              <div class="citation-body">
+                <p>{{ citation.excerpt }}</p>
+
+                <small>
+                  {{ citation.document_name }}
+                </small>
+
+                @if (citation.similarity != null) {
+                  <small>
+                    Similarity —
+                    {{ citation.similarity | number: '1.3-3' }}
+                  </small>
+                }
+              </div>
+            </details>
+          }
+        </div>
+
+        <div class="approval">
+          Awaiting SOC lead review. No action has been executed.
+        </div>
+      </article>
+    }
+  }
+</section>
