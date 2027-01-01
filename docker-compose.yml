@@ -1,3 +1,33 @@
+x-application-environment: &application-environment
+  APP_NAME: ${APP_NAME:-PhishGuard}
+  APP_VERSION: ${APP_VERSION:-0.1.0}
+  APP_ENV: ${APP_ENV:-development}
+  DEBUG: ${DEBUG:-false}
+
+  POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+  POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
+  BACKEND_PORT: "8000"
+
+  LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+  LLM_MODEL: ${LLM_MODEL:-qwen2.5:1.5b}
+
+  OLLAMA_BASE_URL: ${DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}
+  OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-90}
+
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-minilm:22m}
+  EMBEDDING_DIMENSION: "384"
+
+  SYNTHETIC_EMAIL_COUNT: ${SYNTHETIC_EMAIL_COUNT:-3000}
+  RANDOM_SEED: ${RANDOM_SEED:-42}
+
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -22,6 +52,57 @@ services:
       timeout: 5s
       retries: 10
       start_period: 15s
+
+    restart: unless-stopped
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: pipelines/Dockerfile
+
+    environment:
+      <<: *application-environment
+      DEMO_ANALYST_PASSWORD: ${DEMO_ANALYST_PASSWORD:-}
+      DEMO_SOCLEAD_PASSWORD: ${DEMO_SOCLEAD_PASSWORD:-}
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+    environment:
+      <<: *application-environment
+      JWT_SECRET: ${JWT_SECRET:-}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      pipeline:
+        condition: service_completed_successfully
+
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-4200}:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
 
     restart: unless-stopped
 
