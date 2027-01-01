@@ -1,0 +1,59 @@
+# Version control
+.git
+.gitignore
+
+# Environment and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+
+# Python
+.venv
+venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+coverage.xml
+htmlcov
+
+# Angular
+frontend/node_modules
+frontend/dist
+frontend/.angular
+frontend/coverage
+
+# Browser test artifacts
+frontend/playwright-report
+frontend/test-results
+frontend/e2e/playwright-report
+frontend/e2e/test-results
+
+# Generated datasets
+data
+
+# Development tools
+.vscode
+.idea
+
+# Logs
+*.log
+logs
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local database files
+postgres_data
+pgdata
+
+# Documentation and CI
+docs
+.github

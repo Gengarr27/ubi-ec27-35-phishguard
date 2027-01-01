@@ -1,0 +1,65 @@
+name: PhishGuard Docker CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Docker Build and Configuration Validation
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 25
+
+    env:
+      POSTGRES_USER: phishguard
+      POSTGRES_DB: phishguard_ci
+      POSTGRES_PORT: "5434"
+      COMPOSE_PROJECT_NAME: phishguard-build-ci
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Generate temporary credentials
+        run: |
+          for key in POSTGRES_PASSWORD JWT_SECRET DEMO_ANALYST_PASSWORD DEMO_SOCLEAD_PASSWORD
+          do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: Check Docker installation
+        run: |
+          docker version
+          docker compose version
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build pipeline image
+        run: docker compose build pipeline
+
+      - name: Build backend image
+        run: docker compose build backend
+
+      - name: Build frontend image
+        run: docker compose build frontend
+
+      - name: Verify backend imports
+        run: |
+          docker compose run --rm --no-deps backend \
+            python -c "from backend.app.main import app; print(app.title)"
+
+      - name: Verify pipeline imports
+        run: |
+          docker compose run --rm --no-deps pipeline \
+            python -c "import bootstrap; print('Pipeline imports verified')"
+
+      - name: Display Docker images
+        run: docker image ls
