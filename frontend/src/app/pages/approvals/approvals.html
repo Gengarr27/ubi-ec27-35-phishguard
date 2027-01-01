@@ -1,0 +1,315 @@
+<div class="workspace">
+  <app-sidebar></app-sidebar>
+
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">
+          SOC LEAD WORKSPACE
+        </span>
+
+        <h1>Action Approvals</h1>
+
+        <p>
+          Review AI-generated containment proposals
+          and record human decisions.
+        </p>
+      </div>
+
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="loading() || processingId() !== null"
+        (click)="loadActions()"
+      >
+        Refresh
+      </button>
+    </header>
+
+    <section class="simulation">
+      <strong>Simulation mode</strong>
+
+      <p>
+        All decisions are recorded in the audit log.
+        No real containment operations are executed.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        @for (status of statuses; track status) {
+          <button
+            type="button"
+            class="tab"
+            [class.selected]="selectedStatus() === status"
+            [disabled]="processingId() !== null"
+            [attr.aria-pressed]="selectedStatus() === status"
+            (click)="changeStatus(status)"
+          >
+            {{ status | titlecase }}
+          </button>
+        }
+      </div>
+
+      @if (success()) {
+        <div class="success-message" role="status">
+          {{ success() }}
+        </div>
+      }
+
+      @if (error()) {
+        <div class="error-message" role="alert">
+          {{ error() }}
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="state">
+          <mat-spinner diameter="38"></mat-spinner>
+
+          <p>Loading containment actions...</p>
+        </div>
+      }
+
+      @if (data(); as result) {
+        <div class="section-heading">
+          <div>
+            <h2>
+              {{ selectedStatus() | titlecase }} actions
+            </h2>
+
+            <p class="muted">
+              {{ result.total }} actions found
+            </p>
+          </div>
+        </div>
+
+        @if (result.items.length === 0) {
+          <div class="empty">
+            <h3>No {{ selectedStatus() }} actions</h3>
+
+            <p>
+              There are currently no actions
+              in this category.
+            </p>
+          </div>
+        }
+
+        @for (action of result.items; track action.id) {
+          <article class="approval-card">
+            <div class="action-heading">
+              <div>
+                <span class="action-id">
+                  ACTION #{{ action.id }}
+                </span>
+
+                <h2>
+                  {{ actionLabel(action.action_type) }}
+                </h2>
+              </div>
+
+              <span
+                class="badge"
+                [class.warning]="action.status === 'pending'"
+                [class.success]="action.status === 'approved'"
+                [class.danger]="action.status === 'rejected'"
+              >
+                {{ action.status | titlecase }}
+              </span>
+            </div>
+
+            <div class="details-grid">
+              <div>
+                <span>Report</span>
+
+                <a
+                  [routerLink]="[
+                    '/reports',
+                    action.report_id
+                  ]"
+                >
+                  Report #{{ action.report_id }}
+                </a>
+              </div>
+
+              <div>
+                <span>Proposed by</span>
+
+                <strong>
+                  User #{{ action.proposed_by }}
+                </strong>
+              </div>
+
+              <div>
+                <span>Proposed at</span>
+
+                <strong>
+                  {{ action.proposed_at | date: 'medium' }}
+                </strong>
+              </div>
+
+              <div>
+                <span>Execution mode</span>
+
+                <strong class="success">
+                  {{
+                    action.is_simulated
+                      ? 'Simulated'
+                      : 'Unsupported'
+                  }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="field">
+              <span>Proposed target</span>
+
+              <code>{{ action.target }}</code>
+            </div>
+
+            <div class="field">
+              <span>Recommendation rationale</span>
+
+              <p>{{ action.rationale }}</p>
+            </div>
+
+            <div class="field">
+              <span>
+                Supporting evidence
+                ({{ action.citations.length }})
+              </span>
+
+              @for (
+                citation of action.citations;
+                track $index
+              ) {
+                <details class="citation">
+                  <summary>
+                    <strong>
+                      {{ citation.chunk_id }}
+                    </strong>
+
+                    {{ citation.section_title }}
+                  </summary>
+
+                  <div class="citation-content">
+                    <p>{{ citation.excerpt }}</p>
+
+                    <small>
+                      {{ citation.document_name }}
+                    </small>
+                  </div>
+                </details>
+              }
+            </div>
+
+            @if (action.status === 'pending') {
+              <div class="field">
+                <label [for]="'comment-' + action.id">
+                  Review comment (optional)
+                </label>
+
+                <textarea
+                  [id]="'comment-' + action.id"
+                  [(ngModel)]="comments[action.id]"
+                  maxlength="1000"
+                  rows="3"
+                  placeholder="Enter your review decision rationale..."
+                  [disabled]="processingId() !== null"
+                ></textarea>
+              </div>
+
+              <div class="review-buttons">
+                <button
+                  mat-flat-button
+                  type="button"
+                  class="approve-button"
+                  [disabled]="
+                    processingId() !== null ||
+                    !action.is_simulated
+                  "
+                  (click)="review(action, 'approve')"
+                >
+                  Approve
+                </button>
+
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="reject-button"
+                  [disabled]="
+                    processingId() !== null ||
+                    !action.is_simulated
+                  "
+                  (click)="review(action, 'reject')"
+                >
+                  Reject
+                </button>
+
+                @if (processingId() === action.id) {
+                  <mat-spinner
+                    diameter="24"
+                  ></mat-spinner>
+                }
+              </div>
+            } @else {
+              <div class="review-history">
+                <h3>Review history</h3>
+
+                <p>
+                  Reviewed by User #{{ action.reviewed_by }}
+                </p>
+
+                <p>
+                  {{ action.reviewed_at | date: 'medium' }}
+                </p>
+
+                <p>
+                  {{
+                    action.review_comment ||
+                    'No review comment provided.'
+                  }}
+                </p>
+              </div>
+            }
+          </article>
+        }
+
+        @if (result.total_pages > 1) {
+          <div class="pagination">
+            <span>
+              Page {{ result.page }}
+              of {{ result.total_pages }}
+            </span>
+
+            <div class="buttons">
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="
+                  result.page === 1 ||
+                  processingId() !== null
+                "
+                (click)="changePage(result.page - 1)"
+              >
+                Previous
+              </button>
+
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="
+                  result.page >= result.total_pages ||
+                  processingId() !== null
+                "
+                (click)="changePage(result.page + 1)"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </main>
+</div>
