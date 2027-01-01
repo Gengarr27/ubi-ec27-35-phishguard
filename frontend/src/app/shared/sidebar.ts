@@ -28,7 +28,7 @@ export class Sidebar {
 
   readonly menuOpen = signal(false);
 
-  readonly navigation = [
+  private readonly commonNavigation = [
     {
       label: 'Dashboard',
       path: '/dashboard',
@@ -50,6 +50,20 @@ export class Sidebar {
       path: '/rag',
     },
   ];
+
+  private readonly leadNavigation = [
+    ...this.commonNavigation,
+    {
+      label: 'Action Approvals',
+      path: '/approvals',
+    },
+  ];
+
+  get navigation() {
+    return this.auth.isSocLead()
+      ? this.leadNavigation
+      : this.commonNavigation;
+  }
 
   toggleMenu(): void {
     this.menuOpen.update((value) => !value);

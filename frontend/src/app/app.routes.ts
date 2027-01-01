@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { authGuard } from './core/auth.guard';
+import {
+  authGuard,
+  socLeadGuard,
+} from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -79,6 +82,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/rag/rag').then(
         (module) => module.Rag,
+      ),
+  },
+
+  {
+    path: 'approvals',
+    canActivate: [socLeadGuard],
+    loadComponent: () =>
+      import('./pages/approvals/approvals').then(
+        (module) => module.Approvals,
       ),
   },
 
