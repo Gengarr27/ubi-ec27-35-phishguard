@@ -1,0 +1,5 @@
+digraph G {graph [rankdir=LR bgcolor="white" pad=.14 nodesep=.28 ranksep=.38] node [shape=box style="rounded,filled" color="#16877e" fillcolor="#e8f7f5" fontname="Calibri" fontsize=15 fontcolor="#152e50" margin=".15,.10"] edge [color="#225170" fontname="Calibri" fontsize=12 fontcolor="#225170"]
+"Bronze\n3,000 reports" -> "Silver\n14,641 indicators" -> "Gold\n3,000 verdicts" -> "SOC queue"
+"Intel + ages" -> "Silver\n14,641 indicators"
+"Silver\n14,641 indicators" -> "24 campaigns" -> "SOC queue"
+}

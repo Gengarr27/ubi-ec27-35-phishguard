@@ -1,1172 +1,212 @@
-# PhishGuard
+# PhishGuard — Phishing Report Triage and SOC Response Assistant
 
-> UsefulBI Pre-Onboarding Engineering Challenge 2027
->
-> Assignment ID: UBI-EC27-35
->
-> Candidate: Aditya Anand Kavale
->
-> Domain: Cybersecurity – Security Operations
+UsefulBI Pre-Onboarding Engineering Challenge 2027 · UBI-EC27-35 · Aditya Anand Kavale
 
 ## 1. Overview
 
-PhishGuard is an AI-powered phishing report triage and Security
-Operations Centre (SOC) response assistant.
-
-The application aims to assist security analysts in investigating
-suspicious emails, extracting threat indicators, identifying related
-phishing campaigns and recommending containment actions through
-a human-approved workflow.
-
-### Business objectives
-
-- Reduce manual email investigation effort.
-- Automate threat indicator extraction and enrichment.
-- Identify related phishing campaigns.
-- Generate explainable risk scores and verdicts.
-- Provide evidence-based security recommendations.
-- Maintain an auditable approval workflow.
-
-### Project status
-
-Under active development.
-
-The FastAPI foundation, synthetic data generation, Bronze, Silver
-and Gold processing layers, threat intelligence enrichment,
-data quality framework, risk scoring, campaign clustering and
-unified pipeline orchestration have been implemented.
+PhishGuard helps a security operations team triage employee-reported emails. Analysts inspect evidence, find related reports and ask questions about the response playbook. A SOC lead approves or rejects simulated containment proposals, with each decision recorded for review.
 
 ## 2. Architecture
 
-The application follows a three-tier architecture supported by
-data engineering, AI and DevOps components.
+![PhishGuard service architecture](docs/architecture.png)
 
-| Component | Technology | Directory | Status |
-|---|---|---|---|
-| Presentation | Angular, Angular Material, Chart.js | frontend/ | Planned |
-| Application | FastAPI, Pydantic | backend/ | In progress |
-| Database | PostgreSQL, SQLAlchemy, Alembic | backend/app/database/ | Planned |
-| Data Engineering | Python, Pandas | pipelines/ | Implemented |
-| Generative AI | Ollama, pgvector, Sentence Transformers | ai/ | Planned |
-| Agentic AI | LangGraph | ai/ | Planned |
-| CI | GitHub Actions | .github/workflows/ | Implemented |
-| Deployment | Docker, Docker Compose | infra/ | Planned |
-
-### Data engineering architecture
-
-The data pipeline follows the Medallion Architecture.
-
-| Layer | Responsibility | Status |
+| Tier | Implementation | Location |
 |---|---|---|
-| Bronze | Original synthetic email records | Implemented |
-| Silver | Email parsing and indicator extraction | Implemented |
-| Reference | Synthetic threat intelligence and domain ages | Implemented |
-| Enriched Silver | Threat intelligence enrichment | Implemented |
-| Gold | Risk scores, verdicts and campaign clusters | Implemented |
-| Quality | Data validation and pipeline execution reports | Implemented |
-| Evaluation | Ground truth comparison and performance metrics | Implemented |
+| Presentation | Angular and Nginx | frontend/ |
+| Application | FastAPI, JWT, SQLAlchemy, Alembic | backend/, migrations/ |
+| Data | pandas, PostgreSQL 16, pgvector | pipelines/, infra/ |
+| AI | Ollama, LangGraph, embedding retrieval | ai/ |
+| Delivery | Docker Compose and GitHub Actions | docker-compose.yml, .github/workflows/ |
 
-### Pipeline execution flow
+[Approval sequence, core ER diagram and architecture decisions](docs/design.md)
 
-```mermaid
-flowchart TD
-    A[Synthetic Email Generation] --> B[Bronze Email Records]
-    B --> C[Silver Transformation]
-    C --> D[Data Quality Validation]
-    D --> E[Threat Intelligence Generation]
-    E --> F[Indicator Enrichment]
-    F --> G[Gold Email Verdicts]
-    G --> H[Verdict Evaluation]
-    H --> I[Campaign Clustering]
-    I --> J[Campaign Evaluation]
-    J --> K[Pipeline Execution Report]
-```
-
-The diagram represents the execution order of the pipeline stages.
-Ground truth labels are reserved for evaluation and are excluded
-from verdict generation and campaign clustering.
+[Deployment](docs/deployment.png) · [Data flow](docs/flow.png) · [Entity relationships](docs/er.png)
 
 ## 3. Features
 
-### Mandatory functional requirements
-
-- [x] FR-M01 – Generate 3,000 synthetic reported emails.
-- [x] FR-M02 – Extract headers, URLs, domains and attachment hashes.
-- [x] FR-M03 – Implement synthetic threat intelligence and domain age data.
-- [x] FR-M04 – Generate verdict features and campaign clusters.
-- [ ] FR-M05 – Implement the SOC triage dashboard.
-- [ ] FR-M06 – Implement a RAG assistant with source citations.
-- [ ] FR-M07 – Implement the Response Agent with SOC lead approval.
-
-### Completed infrastructure
-
-- [x] Python virtual environment configuration.
-- [x] FastAPI application foundation.
-- [x] Health check endpoint.
-- [x] Swagger API documentation.
-- [x] Environment-based configuration.
-- [x] GitHub repository configuration.
-- [x] GitHub Actions continuous integration.
-- [x] Automated testing using Pytest.
-- [x] Code quality checks using Ruff.
-- [x] Automated test coverage measurement.
-- [x] Reproducible synthetic data generation.
-- [x] Bronze, Silver and Gold processing layers.
-- [x] Eight automated data quality checks.
-- [x] Persisted JSON data quality reports.
-- [x] Explainable risk scoring.
-- [x] Campaign clustering.
-- [x] Automated verdict evaluation.
-- [x] Automated campaign evaluation.
-- [x] Unified pipeline orchestration.
-- [x] Gold output reproducibility verification.
-
-### Pending infrastructure
-
-- [ ] PostgreSQL and pgvector integration.
-- [ ] SQLAlchemy database models.
-- [ ] Alembic database migrations.
-- [ ] Database-backed pipeline outputs.
-- [ ] JWT authentication and role-based access control.
-- [ ] Angular frontend.
-- [ ] RAG knowledge base.
-- [ ] LangGraph Response Agent.
-- [ ] Human approval and audit logging.
-- [ ] Docker Compose deployment.
-- [ ] Final architecture documentation.
-- [ ] Technical runbook and project presentation.
+- [x] **FR-M01** – Generate 3,000 synthetic reports with seed 42
+- [x] **FR-M02** – Parse email headers, URLs, domains and attachment hashes
+- [x] **FR-M03** – Enrich indicators with synthetic blocklist and domain age data
+- [x] **FR-M04** – Score risk, explain verdicts and cluster related reports
+- [x] **FR-M05** – Filter the triage queue and inspect emails, campaigns and quality checks
+- [x] **FR-M06** – Answer playbook questions with cited excerpts and decline unsupported questions
+- [x] **FR-M07** – Propose block, purge and notify actions for SOC lead review
 
 ## 4. Datasets
 
-All datasets are synthetic and generated locally.
-
-No real employee emails, confidential organisational data,
-live malicious URLs or executable malware are used.
-
-Reserved example domains are used to prevent accidental
-interaction with external systems.
-
-### 4.1 Dataset inventory
-
-| Dataset | Source | Licence | Download date | Volume |
-|---|---|---|---|---|
-| Reported emails | Project-developed synthetic generator | N/A | N/A | 3,000 |
-| Ground truth labels | Synthetic generator | N/A | N/A | 3,000 |
-| Parsed emails | Silver transformation | N/A | N/A | 3,000 |
-| Extracted indicators | Email parser | N/A | N/A | 14,641 |
-| Threat intelligence | Synthetic threat feed | N/A | N/A | 216 |
-| Domain age records | Synthetic domain registry | N/A | N/A | 55 |
-| Enriched indicators | Silver enrichment | N/A | N/A | 14,641 |
-| Email verdict features | Gold transformation | N/A | N/A | 3,000 |
-| Campaign clusters | Gold transformation | N/A | N/A | 24 |
-| Security playbooks | Project-authored documents | N/A | N/A | Planned |
-
-The reported volumes correspond to the reference execution
-using random seed 42.
-
-### 4.2 FR-M01 – Synthetic email generation
-
-The synthetic email generator produces reproducible,
-EML-like JSON records containing email headers, message
-identifiers, subjects, bodies, URLs and attachment metadata.
-
-#### Email category distribution
-
-| Category | Records | Percentage |
-|---|---:|---:|
-| Phishing | 1,200 | 40% |
-| Spam | 900 | 30% |
-| Benign | 900 | 30% |
-| Total | 3,000 | 100% |
-
-The dataset contains 24 planted phishing campaigns,
-each containing 50 related reports.
-
-Ground truth labels are stored separately to prevent
-label leakage during processing.
-
-#### Implementation
-
-```text
-pipelines/generators/generate_emails.py
-```
-
-#### Generated outputs
-
-```text
-data/bronze/reported_emails.json
-data/evaluation/ground_truth.json
-```
-
-### 4.3 FR-M02 – Email parsing and indicator extraction
-
-The Silver pipeline transforms raw email records into
-structured email and indicator datasets.
-
-Extracted attributes include:
-
-- Message identifiers.
-- Sender addresses and domains.
-- Reply-to addresses and domains.
-- Email subjects.
-- Reporting users.
-- Reporting timestamps.
-- Received header hosts.
-- URLs and URL domains.
-- SHA-256 attachment hashes.
-- Attachment counts.
-- URL counts.
-- Sender and reply-to domain mismatches.
-
-#### Silver transformation results
-
-| Metric | Result |
-|---|---:|
-| Bronze records loaded | 3,000 |
-| Parsed emails | 3,000 |
-| Duplicate records removed | 0 |
-| Domain indicators | 11,371 |
-| URL indicators | 2,371 |
-| SHA-256 indicators | 899 |
-| Total indicator records | 14,641 |
-| Emails containing URLs | 2,371 |
-| Emails containing attachments | 899 |
-| Domain mismatches | 0 |
-
-#### Implementation
-
-```text
-pipelines/silver/email_parser.py
-pipelines/silver/silver_pipeline.py
-```
-
-#### Generated outputs
-
-```text
-data/silver/parsed_emails.json
-data/silver/indicators.json
-```
-
-### 4.4 FR-M03 – Synthetic threat intelligence
-
-The threat intelligence generator creates a synthetic
-blocklist and domain registration dataset.
-
-The enrichment pipeline associates extracted indicators
-with available threat intelligence.
-
-Enriched attributes include:
-
-- Blocklist status.
-- Threat category.
-- Severity.
-- Reputation score.
-- Intelligence source.
-- Domain age in days.
-- Recently registered domain status.
-
-Domain ages are calculated relative to the report date
-during enrichment.
-
-#### Threat intelligence results
-
-| Metric | Result |
-|---|---:|
-| Unique domains | 55 |
-| Domain age records | 55 |
-| Recently registered domains in reference data | 17 |
-| Blocklisted domains | 16 |
-| Blocklisted URLs | 189 |
-| Blocklisted SHA-256 hashes | 11 |
-| Total blocklist records | 216 |
-| Enriched indicator records | 14,641 |
-| Matched indicator records | 3,554 |
-| Unique blocklist matches | 216 |
-| Reports containing blocklisted indicators | 800 |
-
-Unknown indicators retain their original information and
-receive an unlisted status.
-
-#### Implementation
-
-```text
-pipelines/generators/generate_threat_intel.py
-pipelines/silver/enrich_indicators.py
-```
-
-#### Generated outputs
-
-```text
-data/reference/threat_intel.json
-data/reference/domain_age.json
-data/silver/enriched_indicators.json
-```
-
-### 4.5 Data quality framework
-
-The data quality framework performs automated validation
-of email records and extracted indicators.
-
-Eight checks have been implemented.
-
-| Check ID | Validation | Records checked | Failures | Status |
-|---|---|---:|---:|---|
-| DQ01 | Message ID present | 3,000 | 0 | PASS |
-| DQ02 | Unique message ID | 3,000 | 0 | PASS |
-| DQ03 | Valid HTTP(S) URLs | 3,000 | 0 | PASS |
-| DQ04 | Valid SHA-256 format | 3,000 | 0 | PASS |
-| DQ05 | Required fields | 3,000 | 0 | PASS |
-| DQ06 | Timezone-aware report timestamps | 3,000 | 0 | PASS |
-| DQ07 | Reserved domains | 17,641 | 0 | PASS |
-| DQ08 | Indicator has a parent email | 14,641 | 0 | PASS |
-
-#### Data quality summary
-
-| Metric | Result |
-|---|---:|
-| Implemented checks | 8 |
-| Passed checks | 8 |
-| Failed checks | 0 |
-| Total record-level checks | 50,282 |
-| Overall status | PASS |
-
-Validation results are persisted in JSON format,
-including check identifiers, checked record counts,
-failure counts and execution status.
-
-Database persistence and dashboard integration are planned.
-
-#### Implementation
-
-```text
-pipelines/quality/checks.py
-```
-
-#### Generated output
-
-```text
-data/quality/results.json
-```
-
-### 4.6 FR-M04 – Gold email verdict features
-
-The Gold pipeline generates explainable risk scores,
-email verdicts and severity classifications using
-enriched indicators and email metadata.
-
-Each email receives a risk score between 0 and 100.
-
-#### Risk scoring rules
-
-| Risk indicator | Points |
-|---|---:|
-| Blocklisted attachment hash | 85 |
-| Blocklisted URL | 70 |
-| Blocklisted domain | 60 |
-| Sender and reply-to domain mismatch | 25 |
-| Domain age of 30 days or less | 20 |
-| Sensitive subject term | 20 |
-| Presence of a URL | 10 |
-
-The final risk score is capped at 100.
-
-Repeated occurrences of the same blocklisted indicator
-type do not repeatedly increase the score.
-
-Individual scoring contributions are retained to provide
-an explanation for each verdict.
-
-#### Verdict classification
-
-| Condition | Verdict |
-|---|---|
-| Risk score greater than or equal to 50 | Phishing |
-| Risk score below 50 with promotional subject | Spam |
-| Remaining reports | Benign |
-
-#### Severity classification
-
-| Risk score | Severity |
-|---|---|
-| 80–100 | Critical |
-| 50–79 | High |
-| 25–49 | Medium |
-| 0–24 | Low |
-
-#### Generated verdict distribution
-
-| Verdict | Reports |
-|---|---:|
-| Phishing | 850 |
-| Spam | 900 |
-| Benign | 1,250 |
-| Total | 3,000 |
-
-#### Severity distribution
-
-| Severity | Reports |
-|---|---:|
-| Critical | 738 |
-| High | 112 |
-| Medium | 298 |
-| Low | 1,852 |
-| Total | 3,000 |
-
-#### Implementation
-
-```text
-pipelines/gold/verdicts.py
-```
-
-#### Generated output
-
-```text
-data/gold/email_verdict_features.json
-```
-
-### 4.7 Verdict evaluation
-
-Generated verdicts are evaluated against separately
-stored synthetic ground truth labels.
-
-The evaluation calculates accuracy, precision, recall,
-F1-score and a confusion matrix.
-
-#### Classification results
-
-| Category | Precision | Recall | F1-score | Support |
-|---|---:|---:|---:|---:|
-| Phishing | 100.00% | 70.83% | 82.93% | 1,200 |
-| Spam | 100.00% | 100.00% | 100.00% | 900 |
-| Benign | 72.00% | 100.00% | 83.72% | 900 |
-
-**Overall classification accuracy — 88.33%**
-
-#### Confusion matrix
-
-Rows represent actual categories and columns represent
-predicted categories.
-
-| Actual / Predicted | Phishing | Spam | Benign |
-|---|---:|---:|---:|
-| Phishing | 850 | 0 | 350 |
-| Spam | 0 | 900 | 0 |
-| Benign | 0 | 0 | 900 |
-
-#### Evaluation observations
-
-- 2,650 of 3,000 reports were classified correctly.
-- 850 phishing reports were identified.
-- Zero false-positive phishing predictions were recorded.
-- 350 phishing reports were incorrectly classified as benign.
-- Seven planted campaigns accounted for the missed phishing reports.
-- All synthetic spam reports were classified correctly.
-
-The current implementation provides an explainable
-rule-based classification baseline.
-
-The evaluation identifies opportunities to improve
-phishing recall in subsequent iterations.
-
-These metrics apply to the synthetic evaluation dataset
-and do not establish real-world detection performance.
-
-#### Implementation
-
-```text
-pipelines/gold/evaluate_verdicts.py
-```
-
-#### Generated output
-
-```text
-data/evaluation/verdict_metrics.json
-```
-
-### 4.8 Campaign clustering
-
-The campaign clustering pipeline groups related email
-reports using observable email characteristics.
-
-Clustering considers:
-
-- Sender domain.
-- Normalised email subject.
-- Reporting time window.
-- Minimum number of related reports.
-
-The implementation uses a 12-hour grouping window
-and a minimum cluster size of five reports.
-
-Campaign identifiers are generated deterministically
-to support reproducible processing.
-
-Campaign clustering operates independently of email
-verdicts and ground truth campaign identifiers.
-
-#### Campaign clustering results
-
-| Metric | Result |
-|---|---:|
-| Planted campaigns | 24 |
-| Predicted campaign clusters | 24 |
-| Exact campaign matches | 24 |
-| Grouped email reports | 1,200 |
-| Unmatched predictions | 0 |
-| Missed campaigns | 0 |
-| Campaign recovery rate | 100.00% |
-| Campaign precision | 100.00% |
-| Required minimum recovery | 80.00% |
-| Acceptance target | PASS |
-
-The clustering implementation recovered all 24 planted
-campaigns in the reference synthetic dataset.
-
-Campaign recovery and individual email classification
-are evaluated separately.
-
-#### Implementation
-
-```text
-pipelines/gold/campaigns.py
-pipelines/gold/evaluate_campaigns.py
-```
-
-#### Generated outputs
-
-```text
-data/gold/campaign_clusters.json
-data/evaluation/campaign_metrics.json
-```
-
-### 4.9 Unified pipeline orchestration
-
-A unified Python pipeline runner executes all data
-processing stages through a single command.
-
-The orchestrator supports:
-
-- Configurable random seed.
-- Layer-based execution.
-- Sequential stage execution.
-- Stage-level execution timing.
-- Failure detection.
-- Termination following a failed stage.
-- Persisted pipeline execution reports.
-- Reproducible Gold outputs.
-
-#### Reference pipeline execution
-
-| Stage | Status | Duration |
-|---|---|---:|
-| Synthetic Email Generation | PASS | 0.45s |
-| Silver Transformation | PASS | 2.80s |
-| Data Quality Validation | PASS | 0.95s |
-| Threat Intelligence Generation | PASS | 0.40s |
-| Indicator Enrichment | PASS | 0.44s |
-| Gold Email Verdicts | PASS | 0.81s |
-| Verdict Evaluation | PASS | 0.42s |
-| Campaign Clustering | PASS | 0.23s |
-| Campaign Evaluation | PASS | 0.17s |
-
-| Metric | Result |
-|---|---|
-| Completed stages | 9/9 |
-| Failed stages | 0 |
-| Overall status | PASS |
-| Total execution time | 6.70 seconds |
-| Random seed | 42 |
-
-Execution times were measured in the local development
-environment and may vary across systems.
-
-#### Implementation
-
-```text
-pipelines/run_pipeline.py
-```
-
-#### Generated output
-
-```text
-data/quality/pipeline_run.json
-```
-
-### 4.10 Idempotency and reproducibility
-
-The complete pipeline was executed repeatedly using
-the same random seed.
-
-SHA-256 file hashes were compared before and after
-re-execution for both Gold datasets.
-
-| Dataset | Result |
-|---|---|
-| email_verdict_features.json | Identical |
-| campaign_clusters.json | Identical |
-
-No differences were observed between the Gold file hashes
-during the reference execution.
-
-This verifies deterministic Gold output generation for
-the tested configuration.
+All email and threat data are synthetic. No external email dataset or download is needed. The local knowledge base uses three project documents covering investigation, escalation and communications.
+
+| Dataset | Source URL or origin | Licence | Downloaded on | Volume |
+|---|---|---|---|---:|
+| Reported emails | Generated locally | Project data | No download | 3,000 |
+| Phishing / spam / benign | Generated locally | Project data | No download | 850 / 900 / 1,250 |
+| Enriched indicators | Generated locally | Project data | No download | 14,641 |
+| Blocklist entries / domain age records | Generated locally | Project data | No download | 216 / 55 |
+| Campaigns / grouped reports | Generated locally | Project data | No download | 24 / 1,200 |
+| Quality checks | Generated locally | Project data | No download | 8 |
+| Knowledge chunks | Project playbooks | Project data | No download | 24 |
+
+Regenerate the synthetic data with `python -m pipelines.run_pipeline --seed 42 --through gold`.
+
+Bronze stores generated reports. Silver extracts and enriches indicators. Gold produces verdict features and clusters. The runner loads these outputs when the database is empty. Existing records are preserved on restart.
 
 ## 5. Prerequisites
 
-### Current development environment
-
-| Technology | Version | Purpose |
-|---|---|---|
-| Python | 3.11.9 | Backend and data engineering |
-| Node.js | 22.17.0 | Frontend development |
-| npm | 10.9.2 | Frontend dependency management |
-| Angular CLI | 20.0.5 | Frontend tooling |
-| Git | 2.47.1 | Version control |
-| Docker | 27.5.1 | Containerisation |
-| Docker Compose | 2.32.4 | Service orchestration |
-| Pytest | 9.2.0 | Automated testing |
-| Pytest-cov | 7.1.0 | Test coverage |
-
-### Python libraries
-
-The project uses the following major Python libraries.
-
-- FastAPI
-- Uvicorn
-- Pydantic
-- Pydantic Settings
-- SQLAlchemy
-- Psycopg
-- Alembic
-- pgvector
-- Pandas
-- NumPy
-- Faker
-- Python-dotenv
-- PyJWT
-- Pytest
-- Pytest-cov
-- Ruff
-
-Python dependencies are maintained in `requirements.txt`.
-
-Additional frontend and AI dependencies will be documented
-during implementation.
-
-## 6. Configuration
-
-Create a local environment configuration file from
-the supplied template.
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Replace placeholder credentials with locally generated values.
-
-Never commit the `.env` file or real credentials.
-
-### Environment variables
-
-| Variable | Purpose |
-|---|---|
-| APP_NAME | Application name |
-| APP_ENV | Runtime environment |
-| POSTGRES_USER | Database username |
-| POSTGRES_PASSWORD | Database password |
-| POSTGRES_DB | Database name |
-| POSTGRES_HOST | Database hostname |
-| POSTGRES_PORT | Database port |
-| JWT_SECRET | Authentication signing secret |
-| FRONTEND_URL | Angular application URL |
-| LLM_PROVIDER | Language model provider |
-| OLLAMA_BASE_URL | Ollama service address |
-| LLM_MODEL | Language model name |
-| SYNTHETIC_EMAIL_COUNT | Number of generated emails |
-| RANDOM_SEED | Reproducible data generation |
-
-The reference dataset contains 3,000 emails and uses
-random seed 42.
-
-## 7. Run Locally
-
-### 7.1 Clone the repository
+Use Git, Docker Desktop with Linux containers, Docker Compose v2, and a running host installation of Ollama. The commands below use Windows PowerShell. Python 3.11 is needed for local verification scripts. Docker builds the frontend and backend.
 
 ```powershell
 git clone https://github.com/Gengarr27/ubi-ec27-35-phishguard.git
-```
-
-```powershell
 Set-Location ubi-ec27-35-phishguard
+ollama pull qwen2.5:1.5b
+ollama pull all-minilm:22m
+ollama list
 ```
 
-### 7.2 Create the Python virtual environment
+## 6. Configuration
+
+Create a local configuration once. The following block generates distinct random values for new installations. Keep the file private and out of Git. Existing databases retain their original passwords.
 
 ```powershell
-py -3.11 -m venv .venv
+if (Test-Path .env) { throw "Existing .env found. Keep the current configuration." }
+$settings = Get-Content .env.example
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $settings = foreach ($line in $settings) {
+        if ($line -match '^(POSTGRES_PASSWORD|JWT_SECRET|DEMO_ANALYST_PASSWORD|DEMO_SOCLEAD_PASSWORD)=') {
+            $key = $Matches[1]
+            $bytes = New-Object byte[] 32
+            $rng.GetBytes($bytes)
+            $key + '=' + [BitConverter]::ToString($bytes).Replace('-', '')
+        } else {
+            $line
+        }
+    }
+    $settings | Set-Content -Encoding ASCII .env
+} finally {
+    $rng.Dispose()
+}
+git check-ignore .env
 ```
 
-### 7.3 Activate the virtual environment
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-### 7.4 Install dependencies
-
-```powershell
-python -m pip install --upgrade pip
-```
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Verify installed dependencies.
-
-```powershell
-python -m pip check
-```
-
-### 7.5 Configure environment variables
-
-For a fresh installation, create the local configuration
-file and replace placeholder values as described in Section 6.
-
-```powershell
-Copy-Item .env.example .env
-```
-
-### 7.6 Execute the complete data pipeline
-
-Run all nine processing stages using a single command.
-
-```powershell
-python -m pipelines.run_pipeline --seed 42 --through gold
-```
-
-Expected completion summary:
-
-```text
-Completed stages: 9/9
-Overall status: PASS
-```
-
-### 7.7 Execute individual pipeline stages
-
-Individual pipeline stages can also be executed separately
-for development and troubleshooting.
-
-#### Generate synthetic emails
-
-```powershell
-python -m pipelines.generators.generate_emails
-```
-
-#### Execute Silver transformation
-
-```powershell
-python -m pipelines.silver.silver_pipeline
-```
-
-#### Execute data quality checks
-
-```powershell
-python -m pipelines.quality.checks
-```
-
-#### Generate synthetic threat intelligence
-
-```powershell
-python -m pipelines.generators.generate_threat_intel --seed 42
-```
-
-#### Enrich extracted indicators
-
-```powershell
-python -m pipelines.silver.enrich_indicators
-```
-
-#### Generate Gold verdict features
-
-```powershell
-python -m pipelines.gold.verdicts
-```
-
-#### Evaluate email verdicts
-
-```powershell
-python -m pipelines.gold.evaluate_verdicts
-```
-
-#### Generate campaign clusters
-
-```powershell
-python -m pipelines.gold.campaigns
-```
-
-#### Evaluate campaign clustering
-
-```powershell
-python -m pipelines.gold.evaluate_campaigns
-```
-
-### 7.8 Verify pipeline reproducibility
-
-Run the complete pipeline once before executing this check.
-
-Capture the existing Gold file hashes.
-
-```powershell
-$before = Get-FileHash .\data\gold\*.json -Algorithm SHA256
-```
-
-Execute the pipeline again.
-
-```powershell
-python -m pipelines.run_pipeline --seed 42 --through gold
-```
-
-Capture the regenerated Gold file hashes.
-
-```powershell
-$after = Get-FileHash .\data\gold\*.json -Algorithm SHA256
-```
-
-Compare both sets of hashes.
-
-```powershell
-Compare-Object $before $after -Property Path,Hash
-```
-
-An empty comparison result indicates that the compared
-Gold datasets are identical.
-
-### 7.9 Start the FastAPI backend
-
-```powershell
-python -m uvicorn backend.app.main:app --reload
-```
-
-### Available endpoints
-
-| Service | URL |
+| Variable | Purpose |
 |---|---|
-| Backend | http://127.0.0.1:8000 |
-| Health check | http://127.0.0.1:8000/health |
-| Swagger UI | http://127.0.0.1:8000/docs |
-| ReDoc | http://127.0.0.1:8000/redoc |
-| OpenAPI schema | http://127.0.0.1:8000/openapi.json |
+| POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB | Database credentials and name |
+| POSTGRES_HOST, POSTGRES_PORT | Host development connection, default 127.0.0.1 and 5434. Compose uses db and 5432 internally |
+| JWT_SECRET | Local signing secret of at least 32 bytes |
+| DEMO_ANALYST_PASSWORD, DEMO_SOCLEAD_PASSWORD | Initial passwords for analyst and soclead |
+| FRONTEND_PORT, BACKEND_PORT | Default ports 4200 and 8000 |
+| DOCKER_OLLAMA_URL | Host Ollama address inside Docker Desktop |
+| LLM_MODEL, EMBEDDING_MODEL | Local chat and embedding models |
 
-Stop the development server using `Ctrl+C`.
-
-### 7.10 Inspect generated datasets
+## 7. Run locally
 
 ```powershell
-Get-ChildItem .\data\bronze\
-Get-ChildItem .\data\silver\
-Get-ChildItem .\data\reference\
-Get-ChildItem .\data\gold\
-Get-ChildItem .\data\quality\
-Get-ChildItem .\data\evaluation\
+docker compose up -d --build
+docker compose ps -a
+docker compose logs --tail=60 pipeline
+Invoke-RestMethod http://localhost:4200/api/health
 ```
 
-Generated datasets can be recreated using the pipeline
-and are excluded from version control.
+Wait for initialization to complete. The pipeline is a one-time job and should exit with code 0. Open [PhishGuard](http://localhost:4200) or [Swagger](http://localhost:8000/docs). Sign in as **analyst** using the corresponding value from your local .env. Inspect report 2 from Triage Queue and run the Response Agent. Sign out, then sign in as **soclead** to review pending proposals under Action Approvals. Decisions are simulated.
+
+Stop with `docker compose stop` and resume with `docker compose up -d`. Keep the database volume to retain decisions. If indexing fails, check the model names and host connectivity, then inspect the pipeline logs.
 
 ## 8. Tests and CI
 
-### 8.1 Automated testing
-
-The project uses Pytest for automated testing and
-Pytest-cov for coverage measurement.
-
-Run the complete test suite.
+From the repository root, use a separate Python environment. Generating the datasets below refreshes local data files. It does not run the database loader.
 
 ```powershell
-python -m pytest tests -v --cov=backend --cov=pipelines --cov-report=term-missing --cov-fail-under=60
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pipelines.run_pipeline --seed 42 --through gold
+python -m ruff check backend pipelines ai tests scripts infra/docker
+python -m pytest tests -q --cov=backend --cov=pipelines --cov=ai --cov-fail-under=60
+python -m coverage report --include="backend/*" --fail-under=60
+python -m scripts.verify_domains
+python -m scripts.verify_acceptance
 ```
 
-Run backend tests independently.
+The acceptance script needs the running stack and prompts for both local account passwords. Database-enabled integration tests use a separate CI database. The local run recorded 262 passes and 58 skips, 81% backend coverage and 64.36% combined coverage. All 30 extraction fixtures passed.
 
-```powershell
-python -m pytest tests/backend -v
-```
-
-Run pipeline tests independently.
-
-```powershell
-python -m pytest tests/pipelines -v
-```
-
-### 8.2 Code quality
-
-Run Ruff linting.
-
-```powershell
-python -m ruff check backend pipelines tests
-```
-
-Verify code formatting.
-
-```powershell
-python -m ruff format --check backend pipelines tests
-```
-
-Apply automatically fixable linting corrections.
-
-```powershell
-python -m ruff check backend pipelines tests --fix
-```
-
-Format Python source files.
-
-```powershell
-python -m ruff format backend pipelines tests
-```
-
-### 8.3 Latest local test results
-
-| Metric | Result |
-|---|---:|
-| Tests executed | 129 |
-| Tests passed | 129 |
-| Tests failed | 0 |
-| Warnings | 1 |
-| Total executable statements | 750 |
-| Covered statements | 660 |
-| Combined line coverage | 88.00% |
-| Backend line coverage | 100.00% |
-| Required minimum coverage | 60% |
-| Test execution time | 19.30 seconds |
-
-The current warning relates to a deprecated HTTPX
-integration in Starlette TestClient.
-
-All automated tests completed successfully.
-
-### 8.4 Module-level test coverage
-
-| Module | Coverage |
-|---|---:|
-| FastAPI backend | 100% |
-| Synthetic email generator | 83% |
-| Threat intelligence generator | 94% |
-| Email parser | 87% |
-| Silver pipeline | 99% |
-| Indicator enrichment | 98% |
-| Data quality framework | 90% |
-| Gold verdict generation | 71% |
-| Verdict evaluation | 73% |
-| Campaign clustering | 79% |
-| Campaign evaluation | 73% |
-| Unified pipeline orchestration | 91% |
-
-Coverage values represent the latest recorded local
-test execution and may change as development progresses.
-
-### 8.5 Test scope
-
-Automated tests cover:
-
-- FastAPI endpoint behaviour.
-- Health response schemas.
-- Synthetic email generation.
-- Email category distribution.
-- Unique message identifiers.
-- Reproducibility across random seeds.
-- Ground truth separation.
-- Email header parsing.
-- URL and domain extraction.
-- Attachment hash validation.
-- Duplicate removal.
-- Indicator integrity.
-- Silver pipeline idempotency.
-- Synthetic threat intelligence generation.
-- Domain age calculation.
-- Threat intelligence enrichment.
-- Missing and invalid input handling.
-- Automated data quality validation.
-- Risk scoring rules and thresholds.
-- Verdict classification.
-- Evaluation metric calculations.
-- Campaign clustering and evaluation.
-- Unified pipeline orchestration.
-
-### 8.6 Continuous integration
-
-GitHub Actions is used to automate continuous integration.
-
-Workflow configuration:
-
-```text
-.github/workflows/ci.yml
-```
-
-The CI workflow includes:
-
-- Repository checkout.
-- Python environment setup.
-- Dependency installation.
-- Dependency consistency verification.
-- Ruff linting.
-- Code formatting verification.
-- Automated pipeline execution.
-- Gold dataset validation.
-- Campaign recovery verification.
-- Pipeline reproducibility verification.
-- Automated testing.
-- Coverage threshold enforcement.
-
-The workflow is configured to run on pushes and pull requests.
-
-The latest CI execution status is available under the
-GitHub Actions tab.
-
-### 8.7 Acceptance criteria tracking
-
-| ID | Acceptance criterion | Current result | Status |
-|---|---|---|---|
-| AC01 | Indicator extraction and repeatable processing | Extraction tests and repeat execution completed | Local verification complete |
-| AC02 | Recover at least 80% of planted campaigns | 100% recovery | PASS |
-| AC03 | Valid playbook citations for agent actions | Pending | Pending |
-| AC04 | Role enforcement and action auditing | Pending | Pending |
-| AC05 | Queue response within 2 seconds | Pending | Pending |
-| AC06 | No live malicious indicators | Synthetic data and reserved-domain validation implemented | In progress |
-| AC07 | Clean Docker Compose deployment | Pending | Pending |
-| AC08 | Successful continuous integration | Workflow configured | Ongoing |
-| AC09 | Minimum 60% backend test coverage | 100% backend coverage | PASS |
-| AC10 | Swagger documentation for API endpoints | Available for current endpoints | In progress |
-| AC11 | Authentication and authorisation enforcement | Pending | Pending |
-| AC12 | RAG evaluation and unsupported question refusal | Pending | Pending |
-| AC13 | Agent execution trace | Pending | Pending |
-| AC14 | No committed secrets | Environment file exclusion configured | Final verification pending |
+The backend workflow checks formatting, pipeline reproducibility, migrations, database loads and coverage. The frontend workflow builds Angular and runs browser tests. Docker CI builds the three application images. Check the Actions tab for the final commit.
 
 ## 9. Deployment
 
-The planned deployment uses Docker Compose for local
-execution of the integrated application.
+The supported deployment is local Docker Compose. On 1 January 2027 a fresh GitHub clone of commit 516f158b4d2d33ff8bb580d7b92709d424d5d2a0 reached application health in 95.84 seconds using a separate database, preinstalled models and available Docker cache. The test used ports 4211 and 8011 for isolation. It verified seeded counts, both logins, role restrictions, dashboard totals and Ollama availability. This timing excludes model downloads. The log did not record a memory limit.
 
-### Planned services
+## 10. RAG evaluation results
 
-| Service | Technology | Status |
-|---|---|---|
-| Frontend | Angular | Planned |
-| Backend | FastAPI | Local implementation available |
-| Database | PostgreSQL with pgvector | Planned |
-| Data pipeline | Python | Local implementation available |
-| Language model | Ollama | Planned |
-| Response Agent | LangGraph | Planned |
+With Qwen 2.5 1.5B, all-minilm 22M embeddings and top-k 3, the evaluation recorded the following results.
 
-The final deployment will support reproducible application
-startup using Docker Compose.
+| Metric | Result |
+|---|---:|
+| Questions / unsupported | 20 / 5 |
+| Retrieval hits | 15/15 |
+| Answer correctness proxy | 14/15 (93.33%) |
+| Citation coverage | 100% |
+| Unsupported questions declined | 5/5 |
+| Mean response time | 1.46 s |
 
-Deployment instructions, health checks, database
-initialisation and service configuration will be documented
-after integration testing.
-
-## 10. RAG Evaluation Results
-
-The planned Retrieval-Augmented Generation assistant will
-use project-authored security documentation.
-
-### Planned knowledge base
-
-- Phishing response playbook.
-- Security incident escalation matrix.
-- User communication templates.
-- Containment and approval procedures.
-
-### Evaluation targets
-
-| Metric | Target | Result |
-|---|---|---|
-| Evaluation questions | At least 15 | Pending |
-| Unanswerable questions | At least 3 | Pending |
-| Retrieval hit rate | Measure and report | Pending |
-| Answer correctness | Measure and report | Pending |
-| Unsupported question refusal | 100% | Pending |
-| Source citations | Grounded document references | Pending |
-| Agent action citations | 10 out of 10 valid | Pending |
-
-The assistant will be designed to answer using retrieved
-evidence and decline questions unsupported by the
-available knowledge base.
+The response agent produced 20 proposals in 10 sampled runs. All passed the citation checks. The deployed queue averaged 29.8 ms over ten API requests with a maximum of 157.4 ms. All 15 recorded investigations had a nonempty trace. The observed approval had a matching audit record.
 
 ## 11. Screenshots
 
-Application screenshots and execution evidence will be
-maintained in the following directory.
+### Dashboard
 
-```text
-docs/screenshots/
-```
+The dashboard separates 3,000 reports into 850 phishing, 900 spam and 1,250 benign emails.
 
-Planned evidence includes:
+![Dashboard](docs/screenshots/dashboard.png)
 
-- FastAPI Swagger documentation.
-- Health check response.
-- GitHub Actions workflow execution.
-- Automated test coverage.
-- Data quality validation.
-- Complete pipeline execution.
-- Pipeline reproducibility verification.
-- Verdict evaluation.
-- Campaign clustering evaluation.
-- PostgreSQL database integration.
-- SOC triage dashboard.
-- Email investigation view.
-- Campaign analysis view.
-- RAG assistant with citations.
-- Response Agent execution trace.
-- SOC lead approval workflow.
-- Audit log.
-- Docker Compose deployment.
+### Triage Queue
 
-## 12. Acknowledgements and AI Assistance
+Filter reports by risk, verdict or campaign before choosing an email to investigate.
 
-AI assistance has been used during project development.
+![Triage Queue](docs/screenshots/queue.png)
 
-| Tool | Purpose |
-|---|---|
-| ChatGPT | Architecture guidance, implementation assistance, debugging, testing, evaluation and documentation |
-| GitHub Actions | Automated continuous integration |
-| Pytest | Automated testing |
-| Pytest-cov | Coverage measurement |
-| Ruff | Python linting and formatting |
-| Pandas | Data transformation and processing |
-| Faker | Synthetic data generation |
-| FastAPI | Backend API development |
+### Campaign Explorer
 
-AI-assisted implementation has been reviewed and tested
-through local execution, automated tests and pipeline
-validation.
+Compare sender domains, subject patterns and report counts across 24 campaigns.
 
-The synthetic datasets are generated specifically for
-this project.
+![Campaign Explorer](docs/screenshots/campaigns.png)
 
-No external phishing datasets or live malicious infrastructure
-are required for the current implementation.
+### Data Quality
 
-Additional AI assistance, third-party resources and external
-references will be documented as development progresses.
+All eight validation rules passed for the seeded dataset.
 
-## 13. Known Limitations
+![Data Quality](docs/screenshots/quality.png)
 
-- The application is currently under development.
-- PostgreSQL and pgvector integration are pending.
-- Pipeline outputs are currently persisted as JSON files.
-- Database-backed data quality reporting is pending.
-- Frontend implementation is pending.
-- Authentication and role-based access control are pending.
-- RAG and agentic workflows are pending.
-- Docker Compose deployment is pending.
-- The current verdict engine uses deterministic heuristic rules.
-- The current phishing recall is 70.83%.
-- The current verdict engine misses 350 synthetic phishing reports.
-- Campaign recovery has been evaluated on synthetic data.
-- Real-world detection performance has not been evaluated.
-- A Starlette TestClient dependency deprecation warning remains.
-- Security containment actions will remain simulated.
-- The application is intended for demonstration and evaluation
-  using synthetic data.
+### AI Assistant
+
+Ask a playbook question and check the supporting sections in the answer.
+
+![AI Assistant](docs/screenshots/assistant.png)
+
+### Response Agent
+
+The agent displays four successful tool calls and two proposed actions.
+
+![Response Agent](docs/screenshots/agent.png)
+
+### Cited answer
+
+The assistant cites the analyst policy and human approval rule in its answer.
+
+![Cited answer](docs/screenshots/answer.png)
+
+### Action Approvals
+
+A SOC lead can approve or reject a simulated purge after reading the evidence.
+
+![Action Approvals](docs/screenshots/approvals.png)
+
+## 12. Acknowledgements and AI assistance
+
+ChatGPT assisted with implementation, debugging, test design, Docker configuration and documentation. Local Ollama models provide application inference and embeddings. The project uses Angular, FastAPI, SQLAlchemy, Alembic, PostgreSQL, pgvector, pandas, Faker, LangGraph, Playwright, Docker, Nginx and Gitleaks. The assignment supplied the project brief and documentation templates.
+
+## 13. Known limitations
+
+- Synthetic indicators and simulated decisions cannot establish real-world detection accuracy. No mailbox or network operations are performed.
+- Playbook coverage is limited to the indexed documents. The correctness proxy missed one answerable question. Analysts should check citations.
+- Host Ollama must be reachable from Docker Desktop. Cold builds and model downloads can take longer than the recorded run.
+- The domain check validates generated hosts and lists literal external URL hosts for review. Git history scanning includes one documented exception for an exact historical dummy placeholder.

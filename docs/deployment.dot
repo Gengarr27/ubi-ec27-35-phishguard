@@ -1,0 +1,7 @@
+digraph G {graph [rankdir=LR bgcolor="white" pad=.14 nodesep=.28 ranksep=.38] node [shape=box style="rounded,filled" color="#16877e" fillcolor="#e8f7f5" fontname="Calibri" fontsize=15 fontcolor="#152e50" margin=".15,.10"] edge [color="#225170" fontname="Calibri" fontsize=12 fontcolor="#225170"]
+Browser -> "Nginx :4200" -> "FastAPI :8000" -> "Postgres :5432"
+"FastAPI :8000" -> "Host Ollama :11434"
+"Pipeline job" -> "Postgres :5432"
+"Pipeline job" -> "Host Ollama :11434"
+"Postgres :5432" -> "Volume"
+}
