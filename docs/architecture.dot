@@ -1,0 +1,21 @@
+digraph {
+ graph [rankdir=TB bgcolor="#0c1423" pad=.35 nodesep=.42 ranksep=.54]
+ node [shape=box style="rounded,filled" color="#38546c" fillcolor="#172a40" fontname="DejaVu Sans" fontcolor=white margin=".21,.14"]
+ edge [color="#56cdca" fontcolor="#d6e8ef" fontname="DejaVu Sans" fontsize=10]
+ user [label="SOC analyst  /  SOC lead" color="#56cdca"]
+ ui [label="Angular + Nginx   ·   4200\nQueue, investigations and approvals"]
+ api [label="FastAPI   ·   8000\nJWT authentication and role checks" fillcolor="#165055"]
+ db [label="PostgreSQL 16 + pgvector\nReports, actions, audit and knowledge" shape=cylinder]
+ agent [label="LangGraph + RAG\nTool selection and evidence retrieval"]
+ model [label="Ollama on host   ·   11434\nQwen 2.5 + all-minilm"]
+ pipe [label="Pipeline runner\nMigrate, generate, load and index"]
+ user -> ui
+ ui -> api [label="  /api/"]
+ api -> db [label="  queries and decisions"]
+ api -> agent [label="  investigation"]
+ agent -> db [label="  evidence"]
+ agent -> model [label="  local inference"]
+ pipe -> db [label="  initialization"]
+ pipe -> model [label="  embeddings"]
+ {rank=same;agent;pipe}
+}
